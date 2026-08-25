@@ -1,0 +1,59 @@
+# Images
+*.[Pp][Nn][Gg]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Pp][Pp][Mm]
+*.[Pp][Nn][Mm]
+*.[Pp][Gg][Mm]
+*.[Bb][Mm][Pp]
+*.[Pp][Ss]
+*.[Ee][Ss][Pp]
+*.[Ff][Ii][Gg]
+
+# External library binaries and build results
+*.[Dd][Ll][Ll]
+*.[Ll][Ii][Bb]
+*.[Ll][Ii][Bb]64
+*.[Aa]
+*.[Ee][Xx][Ee]
+*.[Oo][Uu][Tt]
+*.[Ii]
+*.[Ss]
+*.[Oo]
+*.[Ss][Oo]
+
+# Data
+*.[Dd][Aa][Tt]
+*.[Xx][Ll][Ss]
+*.[Xx][Ll][Ss][Xx]
+*.[Oo][Dd][Tt]
+*.[Oo][Dd][Ss]
+*.[Cc][Ss][Vv]
+*.[Nn][Pp][Zz]
+*.[Zz][Ii][Pp]
+*.[Tt][Aa][Rr]
+*.[Gg][Zz]
+*.[Xx][Zz]
+*.7[Zz]
+*.[Rr][Aa][Rr]
+*.[Pp][Kk][Ll]
+*.[Mm][Aa][Tt]
+
+# Tempfiles
+*.~*
+*.*~
+~*
+*.[Tt][Mm][Pp]
+
+# Lockfiles
+*.[Ll][Oo][Cc][Kk]
+*.[Ll][Cc][Kk]
+
+# Directories
+__pycache__/
+bin/*
+!bin/.gitkeep
+obj/*
+!obj/.gitkeep
+lib/*
+!lib/.gitkeep

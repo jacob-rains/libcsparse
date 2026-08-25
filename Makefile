@@ -1,0 +1,77 @@
+LIBNAME := hello
+
+# Compiler definitions
+CC := gcc
+CFLAGS := -O3 -Wall -Wextra
+AR := ar
+ARFLAGS := -rcs
+
+# File extensions
+SRC_EXT := .c
+INC_EXT := .h
+LIB_EXT := .a
+OBJ_EXT := .o
+
+# Directories
+SRC_DIR := src
+INC_DIR := inc
+LIB_DIR := lib
+OBJ_DIR := obj
+BIN_DIR := bin
+
+# File globs
+SRCS := $(filter-out $(SRC_DIR)/main.c,$(wildcard $(SRC_DIR)/*$(SRC_EXT)))
+INCS := $(wildcard $(INC_DIR)/*$(INC_EXT))
+OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
+
+# Library target
+LIB := $(LIB_DIR)/lib$(LIBNAME)$(LIB_EXT)
+
+# Executable target
+EXE := $(BIN_DIR)/main
+
+# Default target
+all: build-lib build-exe
+.PHONY: all
+
+# Executable target
+build-exe: $(EXE)
+.PHONY: build-exe
+
+# Library target
+build-lib: $(LIB)
+.PHONY: build-lib
+
+# Run executable target
+run: $(EXE)
+	./$(EXE)
+.PHONY: run
+
+# Clean target
+clean:
+	rm -f $(OBJS)
+.PHONY: clean
+
+allclean: clean
+	rm -f $(LIB)
+.PHONY: allclean
+
+# Format sources
+format:
+	@for source in $(SRCS) $(INCS); \
+	do \
+		clang-format -i $$source; \
+	done
+.PHONY: format
+
+# Build executable linking library
+$(EXE): $(SRC_DIR)/main.c $(LIB) $(INCS)
+	$(CC) $(CFLAGS) $< -o $@ -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME)
+
+# Build library from object files
+$(LIB): $(OBJS)
+	$(AR) $(ARFLAGS) $@ $(OBJS)
+
+# Compile sources into object files
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(INCS)
+	$(CC) $(CFLAGS) -static -c $< -o $@ -I$(INC_DIR)
