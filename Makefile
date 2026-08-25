@@ -1,4 +1,4 @@
-LIBNAME := hello
+LIBNAME := csparse
 
 # Compiler definitions
 CC := gcc
