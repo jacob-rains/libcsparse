@@ -54,6 +54,7 @@ clean:
 
 allclean: clean
 	rm -f $(LIB)
+	rm -f $(EXE)
 .PHONY: allclean
 
 # Format sources
