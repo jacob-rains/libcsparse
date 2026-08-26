@@ -45,6 +45,4 @@ typedef struct {
 	.matvec = SparseMatrix_matvec \
 }
 
-void say_hello();
-
 #endif // CSPARSE_H_

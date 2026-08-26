@@ -3,10 +3,6 @@
 
 #include <stdlib.h>
 
-void say_hello() {
-	printf("Hello, world!\n");
-}
-
 Vector Vector_empty(idx_t size) {
 	Vector result = {
 		.length = size,
