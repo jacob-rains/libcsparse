@@ -1,5 +1,7 @@
 #include "csparse.h"
 
+#include <stdio.h>
+
 typedef int(*test_fn)(void);
 
 int test_vector_print() {
@@ -18,9 +20,9 @@ int test_coomatrix_meta() {
 	
 	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
 	
-	if (mat->nrows != nrows) return 1;
-	if (mat->ncols != ncols) return 1;
-	if (mat->nnz != nnz) return 1;
+	if (mat.nrows != nrows) return 1;
+	if (mat.ncols != ncols) return 1;
+	if (mat.nonzeros != nnz) return 1;
 	
 	COOMatrix_free(&mat);
 	
@@ -35,7 +37,7 @@ int main() {
 	
 	size_t num_errors = 0;
 	
-	for (size_t test_i = 0; test_i < sizeof(tests) / sizeof(test_fn), test_i++) {
+	for (size_t test_i = 0; test_i < sizeof(tests) / sizeof(test_fn); test_i++) {
 		num_errors += tests[test_i]();
 	}
 	
