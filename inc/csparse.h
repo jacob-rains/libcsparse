@@ -3,8 +3,6 @@
 
 #include <stddef.h>
 
-// TODO: Fix const
-
 typedef size_t idx_t;
 typedef double fp_t;
 
@@ -13,32 +11,32 @@ typedef struct {
 	fp_t* array;
 } Vector;
 
-extern Vector Vector_empty(idx_t);
-extern Vector Vector_zeros(idx_t);
+extern Vector Vector_empty(const idx_t);
+extern Vector Vector_zeros(const idx_t);
 extern void Vector_deinit(Vector*);
-extern void Vector_print(Vector*);
+extern void Vector_print(const Vector*);
 
 typedef struct {
-	void* impl_ptr;
-	idx_t(*nrows)(void*);
-	idx_t(*ncols)(void*);
-	idx_t(*nnz)(void*);
-	void(*matvec)(void*, Vector*, Vector*);
+	const void* impl_ptr;
+	idx_t(*nrows)(const void*);
+	idx_t(*ncols)(const void*);
+	idx_t(*nnz)(const void*);
+	void(*matvec)(const void*, const Vector*, Vector*);
 } SparseMatrixVTable;
 
 typedef struct {
 	SparseMatrixVTable vtable;
 
-	idx_t(*nrows)(void*);
-	idx_t(*ncols)(void*);
-	idx_t(*nnz)(void*);
-	void(*matvec)(void*, Vector*, Vector*);
+	idx_t(*nrows)(const void*);
+	idx_t(*ncols)(const void*);
+	idx_t(*nnz)(const void*);
+	void(*matvec)(const void*, const Vector*, Vector*);
 } SparseMatrix;
 
-extern idx_t SparseMatrix_nrows(void*);
-extern idx_t SparseMatrix_ncols(void*);
-extern idx_t SparseMatrix_nnz(void*);
-extern void SparseMatrix_matvec(void*, Vector*, Vector*);
+extern idx_t SparseMatrix_nrows(const void*);
+extern idx_t SparseMatrix_ncols(const void*);
+extern idx_t SparseMatrix_nnz(const void*);
+extern void SparseMatrix_matvec(const void*, const Vector*, Vector*);
 
 #define INIT_SPARSEMATRIX_INTERFACE { \
 	.nrows = SparseMatrix_nrows, \
@@ -56,13 +54,13 @@ typedef struct {
 	idx_t* col_idx;
 	fp_t* data;
 	
-	SparseMatrix(*sparse_matrix)(void*);
+	SparseMatrix(*sparse_matrix)(const void*);
 } COOMatrix;
 
-extern COOMatrix COOMatrix_alloc(idx_t, idx_t, idx_t);
-extern COOMatrix COOMatrix_free(COOMatrix*);
+extern COOMatrix COOMatrix_alloc(const idx_t, const idx_t, const idx_t);
+extern void COOMatrix_free(COOMatrix*);
 
-extern SparseMatrix COOMatrix_sparse_matrix(void*);
+extern SparseMatrix COOMatrix_sparse_matrix(const void*);
 
 #define INIT_COOMATRIX { \
 	.sparse_matrix = COOMatrix_sparse_matrix \

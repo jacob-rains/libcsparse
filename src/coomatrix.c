@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-COOMatrix COOMatrix_alloc(idx_t nrows, idx_t ncols, idx_t nnz) {
+COOMatrix COOMatrix_alloc(const idx_t nrows, const idx_t ncols, const idx_t nnz) {
 	COOMatrix result = INIT_COOMATRIX;
 	
 	result.nrows = nrows;
@@ -17,7 +17,7 @@ COOMatrix COOMatrix_alloc(idx_t nrows, idx_t ncols, idx_t nnz) {
 	return result;
 }
 
-COOMatrix COOMatrix_free(COOMatrix* mat) {
+void COOMatrix_free(COOMatrix* mat) {
 	if (mat->row_idx != NULL) {
 		free(mat->row_idx);
 		mat->row_idx = NULL;
@@ -35,34 +35,36 @@ COOMatrix COOMatrix_free(COOMatrix* mat) {
 	mat->nonzeros = 0;
 }
 
-idx_t COOMatrix_nrows(void* ptr) {
-	COOMatrix* self = (COOMatrix*) ptr;
+idx_t COOMatrix_nrows(const void* ptr) {
+	const COOMatrix* self = (COOMatrix*) ptr;
 	return self->nrows;
 }
 
-idx_t COOMatrix_ncols(void* ptr) {
-	COOMatrix* self = (COOMatrix*) ptr;
+idx_t COOMatrix_ncols(const void* ptr) {
+	const COOMatrix* self = (COOMatrix*) ptr;
 	return self->ncols;
 }
 
-idx_t COOMatrix_nnz(void* ptr) {
-	COOMatrix* self = (COOMatrix*) ptr;
+idx_t COOMatrix_nnz(const void* ptr) {
+	const COOMatrix* self = (COOMatrix*) ptr;
 	return self->nonzeros;
 }
 
-void COOMatrix_matvec(void* ptr, Vector* in_vec, Vector* out_vec) {
-	COOMatrix* self = (COOMatrix*) ptr;
+void COOMatrix_matvec(const void* ptr, const Vector* in_vec, Vector* out_vec) {
+	const COOMatrix* self = (COOMatrix*) ptr;
 	printf("COOMatrix_matvec not yet implemented\n");
 }
 
-SparseMatrix COOMatrix_sparse_matrix(void* ptr) {
+SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
 	SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
-	
-	result.vtable.impl_ptr = ptr;
-	result.vtable.nrows = COOMatrix_nrows;
-	result.vtable.ncols = COOMatrix_ncols;
-	result.vtable.nnz = COOMatrix_nnz;
-	result.vtable.matvec = COOMatrix_matvec;
-	
+	SparseMatrixVTable result_vtable = {
+		.impl_ptr = ptr,
+		.nrows = COOMatrix_nrows,
+		.ncols = COOMatrix_ncols,
+		.nnz = COOMatrix_nnz,
+		.matvec = COOMatrix_matvec
+	};
+	result.vtable = result_vtable;
+
 	return result;
 }
