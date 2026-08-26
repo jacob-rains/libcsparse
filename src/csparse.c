@@ -49,11 +49,28 @@ idx_t SparseMatrix_nnz(const void* ptr) {
 	return self->vtable.nnz(self->vtable.impl_ptr);
 }
 
-void SparseMatrix_matvec(
+MatvecError SparseMatrix_matvec(
 	const void* ptr,
 	const Vector* in_vec_ptr,
 	Vector* out_vec_ptr
 ) {
 	const SparseMatrix* self = (SparseMatrix*) ptr;
-	self->vtable.matvec(self->vtable.impl_ptr, in_vec_ptr, out_vec_ptr);
+	return self->vtable.matvec(
+		self->vtable.impl_ptr,
+		in_vec_ptr,
+		out_vec_ptr
+	);
+}
+
+MatvecError SparseMatrix_transpose_matvec(
+	const void* ptr,
+	const Vector* in_vec_ptr,
+	Vector* out_vec_ptr
+) {
+	const SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.transpose_matvec(
+		self->vtable.impl_ptr,
+		in_vec_ptr,
+		out_vec_ptr
+	);
 }

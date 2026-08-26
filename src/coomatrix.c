@@ -3,7 +3,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-COOMatrix COOMatrix_alloc(const idx_t nrows, const idx_t ncols, const idx_t nnz) {
+COOMatrix COOMatrix_alloc(
+	const idx_t nrows,
+	const idx_t ncols,
+	const idx_t nnz
+) {
 	COOMatrix result = INIT_COOMATRIX;
 	
 	result.nrows = nrows;
@@ -50,9 +54,28 @@ idx_t COOMatrix_nnz(const void* ptr) {
 	return self->nonzeros;
 }
 
-void COOMatrix_matvec(const void* ptr, const Vector* in_vec, Vector* out_vec) {
+MatvecError COOMatrix_matvec(
+	const void* ptr,
+	const Vector* in_vec,
+	Vector* out_vec
+) {
 	const COOMatrix* self = (COOMatrix*) ptr;
+	if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
+	if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
 	printf("COOMatrix_matvec not yet implemented\n");
+	return NO_ERROR;
+}
+
+MatvecError COOMatrix_transpose_matvec(
+	const void* ptr,
+	const Vector* in_vec,
+	Vector* out_vec
+) {
+	const COOMatrix* self = (COOMatrix*) ptr;
+	if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
+	if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
+	printf("COOMatrix_transpose_matvec not yet implemented\n");
+	return NO_ERROR;
 }
 
 SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
@@ -62,7 +85,8 @@ SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
 		.nrows = COOMatrix_nrows,
 		.ncols = COOMatrix_ncols,
 		.nnz = COOMatrix_nnz,
-		.matvec = COOMatrix_matvec
+		.matvec = COOMatrix_matvec,
+		.transpose_matvec = COOMatrix_transpose_matvec
 	};
 	result.vtable = result_vtable;
 

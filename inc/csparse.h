@@ -16,12 +16,19 @@ extern Vector Vector_zeros(const idx_t);
 extern void Vector_deinit(Vector*);
 extern void Vector_print(const Vector*);
 
+typedef enum {
+	NO_ERROR,
+	INPUT_VECTOR_DIMENSION_MISMATCH,
+	OUTPUT_VECTOR_DIMENSION_MISMATCH
+} MatvecError;
+
 typedef struct {
 	const void* impl_ptr;
 	idx_t(*nrows)(const void*);
 	idx_t(*ncols)(const void*);
 	idx_t(*nnz)(const void*);
-	void(*matvec)(const void*, const Vector*, Vector*);
+	MatvecError(*matvec)(const void*, const Vector*, Vector*);
+	MatvecError(*transpose_matvec)(const void*, const Vector*, Vector*);
 } SparseMatrixVTable;
 
 typedef struct {
@@ -30,19 +37,22 @@ typedef struct {
 	idx_t(*nrows)(const void*);
 	idx_t(*ncols)(const void*);
 	idx_t(*nnz)(const void*);
-	void(*matvec)(const void*, const Vector*, Vector*);
+	MatvecError(*matvec)(const void*, const Vector*, Vector*);
+	MatvecError(*transpose_matvec)(const void*, const Vector*, Vector*);
 } SparseMatrix;
 
 extern idx_t SparseMatrix_nrows(const void*);
 extern idx_t SparseMatrix_ncols(const void*);
 extern idx_t SparseMatrix_nnz(const void*);
-extern void SparseMatrix_matvec(const void*, const Vector*, Vector*);
+extern MatvecError SparseMatrix_matvec(const void*, const Vector*, Vector*);
+extern MatvecError SparseMatrix_transpose_matvec(const void*, const Vector*, Vector*);
 
 #define INIT_SPARSEMATRIX_INTERFACE { \
 	.nrows = SparseMatrix_nrows, \
 	.ncols = SparseMatrix_ncols, \
 	.nnz = SparseMatrix_nnz, \
-	.matvec = SparseMatrix_matvec \
+	.matvec = SparseMatrix_matvec, \
+	.transpose_matvec = SparseMatrix_transpose_matvec \
 }
 
 typedef struct {
