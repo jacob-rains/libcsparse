@@ -55,6 +55,7 @@ clean:
 allclean: clean
 	rm -f $(LIB)
 	rm -f $(EXE)
+	rm -f compile_commands.json
 .PHONY: allclean
 
 # Format sources
@@ -64,6 +65,10 @@ format:
 		clang-format -i $$source; \
 	done
 .PHONY: format
+
+compile_commands.json compile_commands:
+	@make allclean
+	bear -- make
 
 # Build executable linking library
 $(EXE): $(SRC_DIR)/main.c $(LIB) $(INCS)

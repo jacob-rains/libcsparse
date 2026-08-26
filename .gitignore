@@ -49,6 +49,8 @@
 *.[Ll][Oo][Cc][Kk]
 *.[Ll][Cc][Kk]
 
+compile_commands.json
+
 # Directories
 __pycache__/
 bin/*
