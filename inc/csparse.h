@@ -20,11 +20,13 @@ typedef struct {
 	void* impl_ptr;
 	idx_t(*rows)(void*);
 	idx_t(*cols)(void*);
+	idx_t(*nnz)(void*);
 	void(*matvec)(void*, Vector*, Vector*);
 } SparseMatrixVTable;
 
 extern idx_t SparseMatrix_rows(void*);
 extern idx_t SparseMatrix_cols(void*);
+extern idx_t SparseMatrix_nnz(void*);
 extern void SparseMatrix_matvec(void*, Vector*, Vector*);
 
 typedef struct {
@@ -32,12 +34,14 @@ typedef struct {
 
 	idx_t(*rows)(void*);
 	idx_t(*cols)(void*);
+	idx_t(*nnz)(void*);
 	void(*matvec)(void*, Vector*, Vector*);
 } SparseMatrix;
 
 #define INIT_SPARSEMATRIX_INTERFACE { \
 	.rows = SparseMatrix_rows, \
 	.cols = SparseMatrix_cols, \
+	.nnz = SparseMatrix_nnz, \
 	.matvec = SparseMatrix_matvec \
 }
 

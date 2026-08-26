@@ -48,6 +48,11 @@ idx_t SparseMatrix_cols(void* ptr) {
 	return self->vtable.cols(self->vtable.impl_ptr);
 }
 
+idx_t SparseMatrix_nnz(void* ptr) {
+	SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.nnz(self->vtable.impl_ptr);
+}
+
 void SparseMatrix_matvec(
 	void* ptr,
 	Vector* in_vec_ptr,
