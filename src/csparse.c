@@ -34,14 +34,14 @@ void Vector_print(Vector* vector) {
 	printf("%f >\n", vector->array[vector->length - 1]);
 }
 
-idx_t SparseMatrix_rows(void* ptr) {
+idx_t SparseMatrix_nrows(void* ptr) {
 	SparseMatrix* self = (SparseMatrix*) ptr;
-	return self->vtable.rows(self->vtable.impl_ptr);
+	return self->vtable.nrows(self->vtable.impl_ptr);
 }
 
-idx_t SparseMatrix_cols(void* ptr) {
+idx_t SparseMatrix_ncols(void* ptr) {
 	SparseMatrix* self = (SparseMatrix*) ptr;
-	return self->vtable.cols(self->vtable.impl_ptr);
+	return self->vtable.ncols(self->vtable.impl_ptr);
 }
 
 idx_t SparseMatrix_nnz(void* ptr) {

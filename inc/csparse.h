@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 
+// TODO: Fix const
+
 typedef size_t idx_t;
 typedef double fp_t;
 
@@ -18,31 +20,52 @@ extern void Vector_print(Vector*);
 
 typedef struct {
 	void* impl_ptr;
-	idx_t(*rows)(void*);
-	idx_t(*cols)(void*);
+	idx_t(*nrows)(void*);
+	idx_t(*ncols)(void*);
 	idx_t(*nnz)(void*);
 	void(*matvec)(void*, Vector*, Vector*);
 } SparseMatrixVTable;
 
-extern idx_t SparseMatrix_rows(void*);
-extern idx_t SparseMatrix_cols(void*);
-extern idx_t SparseMatrix_nnz(void*);
-extern void SparseMatrix_matvec(void*, Vector*, Vector*);
-
 typedef struct {
 	SparseMatrixVTable vtable;
 
-	idx_t(*rows)(void*);
-	idx_t(*cols)(void*);
+	idx_t(*nrows)(void*);
+	idx_t(*ncols)(void*);
 	idx_t(*nnz)(void*);
 	void(*matvec)(void*, Vector*, Vector*);
 } SparseMatrix;
 
+extern idx_t SparseMatrix_nrows(void*);
+extern idx_t SparseMatrix_ncols(void*);
+extern idx_t SparseMatrix_nnz(void*);
+extern void SparseMatrix_matvec(void*, Vector*, Vector*);
+
 #define INIT_SPARSEMATRIX_INTERFACE { \
-	.rows = SparseMatrix_rows, \
-	.cols = SparseMatrix_cols, \
+	.nrows = SparseMatrix_nrows, \
+	.ncols = SparseMatrix_ncols, \
 	.nnz = SparseMatrix_nnz, \
 	.matvec = SparseMatrix_matvec \
+}
+
+typedef struct {
+	idx_t nonzeros;
+	idx_t nrows;
+	idx_t ncols;
+	
+	idx_t* row_idx;
+	idx_t* col_idx;
+	fp_t* data;
+	
+	SparseMatrix(*sparse_matrix)(void*);
+} COOMatrix;
+
+extern COOMatrix COOMatrix_alloc(idx_t, idx_t, idx_t);
+extern COOMatrix COOMatrix_free(COOMatrix*);
+
+extern SparseMatrix COOMatrix_sparse_matrix(void*);
+
+#define INIT_COOMATRIX { \
+	.sparse_matrix = COOMatrix_sparse_matrix \
 }
 
 #endif // CSPARSE_H_
