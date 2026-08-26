@@ -1,7 +1,10 @@
 #include "csparse.h"
 
 #include <stdio.h>
+#include <stdbool.h>
 #include <stdlib.h>
+
+#define CLOSE_TOL 1e-10
 
 typedef enum {
 	PASS = 0,
@@ -9,12 +12,46 @@ typedef enum {
 } TestResult;
 typedef TestResult(*test_fn)(void);
 
+fp_t error_norm2(const Vector* v_1, const Vector* v_2) {
+	fp_t result = 0;
+	for (idx_t v_i = 0; v_i < v_1->length; v_i++) {
+		result += (v_1->array[v_i] - v_2->array[v_i]) 
+				* (v_1->array[v_i] - v_2->array[v_i]);
+	}
+	return result;
+}
+
+bool are_close(const Vector* v_1, const Vector* v_2) {
+	return error_norm2(v_1, v_2) < CLOSE_TOL;
+}
+
 TestResult test_vector_print() {
 	printf("test_vector_print()\n");
 	Vector vector = Vector_empty(10);
 	Vector_print(&vector);
 
 	Vector_deinit(&vector);
+	
+	printf("Success.\n");
+	return PASS;
+}
+
+// TODO: Finish implementing
+TestResult test_coomatrix_matvecs() {
+	printf("test_coomatrix_matvecs()\n");
+	idx_t nrows = 5;
+	idx_t ncols = 5;
+	idx_t nnz = 10;
+	
+	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
+	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+	Vector in_vector = Vector_empty(ncols);
+	Vector out_vector = Vector_empty(nrows);
+
+	Vector_deinit(&in_vector);
+	Vector_deinit(&out_vector);
+	COOMatrix_free(&mat);
 	
 	printf("Success.\n");
 	return PASS;
