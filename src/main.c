@@ -3,9 +3,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef int(*test_fn)(void);
+typedef enum {
+	PASS = 0,
+	FAIL = 1
+} TestResult;
+typedef TestResult(*test_fn)(void);
 
-int test_vector_print() {
+TestResult test_vector_print() {
 	printf("test_vector_print()\n");
 	Vector vector = Vector_empty(10);
 	Vector_print(&vector);
@@ -13,10 +17,10 @@ int test_vector_print() {
 	Vector_deinit(&vector);
 	
 	printf("Success.\n");
-	return 0;
+	return PASS;
 }
 
-int test_coomatrix_interface() {
+TestResult test_coomatrix_interface() {
 	printf("test_coomatrix_interface()\n");
 	idx_t nrows = 5;
 	idx_t ncols = 5;
@@ -25,17 +29,40 @@ int test_coomatrix_interface() {
 	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
 	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	if (sp_mat.nrows(&sp_mat) != nrows) return 1;
-	if (sp_mat.ncols(&sp_mat) != ncols) return 1;
-	if (sp_mat.nnz(&sp_mat) != nnz) return 1;
+	if (sp_mat.nrows(&sp_mat) != nrows) return FAIL;
+	if (sp_mat.ncols(&sp_mat) != ncols) return FAIL;
+	if (sp_mat.nnz(&sp_mat) != nnz) return FAIL;
+
+	Vector in_vector_good = Vector_empty(ncols);
+	Vector out_vector_good = Vector_empty(nrows);
+	Vector in_vector_bad = Vector_empty(ncols + 1);
+	Vector out_vector_bad = Vector_empty(nrows + 2);
+
+	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_good) != NO_ERROR)
+		return FAIL;
+	if (sp_mat.matvec(&sp_mat, &in_vector_bad, &out_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
+		return FAIL;
+	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
+		return FAIL;
+	// Here in_ and out_ vectors are swapped since we're dealing with transposes
+	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_good) != NO_ERROR)
+		return FAIL;
+	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_bad, &in_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
+		return FAIL;
+	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
+		return FAIL;
 	
+	Vector_deinit(&in_vector_good);
+	Vector_deinit(&in_vector_bad);
+	Vector_deinit(&out_vector_good);
+	Vector_deinit(&out_vector_bad);
 	COOMatrix_free(&mat);
 	
 	printf("Success.\n");
-	return 0;
+	return PASS;
 }
 
-int test_coomatrix_meta() {
+TestResult test_coomatrix_meta() {
 	printf("test_coomatrix_meta()\n");
 	idx_t nrows = 5;
 	idx_t ncols = 5;
@@ -43,21 +70,21 @@ int test_coomatrix_meta() {
 	
 	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
 	
-	if (mat.nrows != nrows) return 1;
-	if (mat.ncols != ncols) return 1;
-	if (mat.nonzeros != nnz) return 1;
+	if (mat.nrows != nrows) return FAIL;
+	if (mat.ncols != ncols) return FAIL;
+	if (mat.nonzeros != nnz) return FAIL;
 	
 	COOMatrix_free(&mat);
 
-	if (mat.nrows != 0) return 1;
-	if (mat.ncols != 0) return 1;
-	if (mat.nonzeros != 0) return 1;
-	if (mat.row_idx != NULL) return 1;
-	if (mat.col_idx != NULL) return 1;
-	if (mat.data != NULL) return 1;
+	if (mat.nrows != 0) return FAIL;
+	if (mat.ncols != 0) return FAIL;
+	if (mat.nonzeros != 0) return FAIL;
+	if (mat.row_idx != NULL) return FAIL;
+	if (mat.col_idx != NULL) return FAIL;
+	if (mat.data != NULL) return FAIL;
 	
 	printf("Success.\n");
-	return 0;
+	return PASS;
 }
 
 int main() {

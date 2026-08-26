@@ -1,6 +1,5 @@
 #include "csparse.h"
 
-#include <stdio.h>
 #include <stdlib.h>
 
 COOMatrix COOMatrix_alloc(
@@ -14,8 +13,8 @@ COOMatrix COOMatrix_alloc(
 	result.ncols = ncols;
 	result.nonzeros = nnz;
 	
-	result.row_idx = (idx_t*) malloc(sizeof(idx_t) * nnz);
-	result.col_idx = (idx_t*) malloc(sizeof(idx_t) * nnz);
+	result.row_idx = (idx_t*) calloc(nnz, sizeof(idx_t));
+	result.col_idx = (idx_t*) calloc(nnz, sizeof(idx_t));
 	result.data = (fp_t*) malloc(sizeof(fp_t) * nnz);
 	
 	return result;
@@ -62,7 +61,10 @@ MatvecError COOMatrix_matvec(
 	const COOMatrix* self = (COOMatrix*) ptr;
 	if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
 	if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-	printf("COOMatrix_matvec not yet implemented\n");
+	for (idx_t nz_i = 0; nz_i < self->nonzeros; nz_i++) {
+		out_vec->array[self->row_idx[nz_i]] +=
+			self->data[nz_i] * in_vec->array[self->col_idx[nz_i]];
+	}
 	return NO_ERROR;
 }
 
@@ -74,7 +76,10 @@ MatvecError COOMatrix_transpose_matvec(
 	const COOMatrix* self = (COOMatrix*) ptr;
 	if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
 	if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
-	printf("COOMatrix_transpose_matvec not yet implemented\n");
+	for (idx_t nz_i = 0; nz_i < self->nonzeros; nz_i++) {
+		out_vec->array[self->col_idx[nz_i]] +=
+			self->data[nz_i] * in_vec->array[self->row_idx[nz_i]];
+	}
 	return NO_ERROR;
 }
 
