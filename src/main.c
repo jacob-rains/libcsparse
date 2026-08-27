@@ -2,14 +2,12 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <string.h>
 #include <stdlib.h>
 
 #define CLOSE_TOL 1e-10
 
-typedef enum {
-	PASS = 0,
-	FAIL = 1
-} TestResult;
+typedef enum { PASS = 0, FAIL = 1 } TestResult;
 typedef TestResult(*test_fn)(void);
 
 fp_t error_norm2(const Vector* v_1, const Vector* v_2) {
@@ -36,21 +34,56 @@ TestResult test_vector_print() {
 	return PASS;
 }
 
-// TODO: Finish implementing
 TestResult test_coomatrix_matvecs() {
 	printf("test_coomatrix_matvecs()\n");
-	idx_t nrows = 5;
-	idx_t ncols = 5;
-	idx_t nnz = 10;
+	idx_t nrows = 8;
+	idx_t ncols = 6;
+	idx_t nnz = 7;
 	
 	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
+    // [1   |  3     ]
+    // [  2 |        ]
+    // [----+--------] // Intentional blank line
+    // [    | -1     ]
+    // [    |    3   ]
+    // [    |    9  3]
+    // [----+--------] // Intentional blank bottom lines
+    // [----+--------]
+    //      ^ Intentional blank column
+	const idx_t mat_rows[] = { 0, 0, 1, 3, 4, 5, 5 };
+	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
 	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
 	Vector in_vector = Vector_empty(ncols);
+	Vector in_vector_transpose = Vector_empty(nrows);
 	Vector out_vector = Vector_empty(nrows);
+	Vector out_vector_transpose = Vector_empty(ncols);
+	Vector out_vector_true = Vector_empty(nrows);
+	Vector out_vector_transpose_true = Vector_empty(ncols);
+	const fp_t in_data[] = { 1, -1, 5, -2, 3, 2 };
+	const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
+	const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
+	const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
+	memcpy(in_vector.array, &in_data, ncols * sizeof(fp_t));
+	memcpy(in_vector_transpose.array, &in_data_transpose, nrows * sizeof(fp_t));
+	memcpy(out_vector_true.array, &out_data_true, nrows * sizeof(fp_t));
+	memcpy(out_vector_transpose_true.array, &out_data_transpose_true, ncols * sizeof(fp_t));
+
+	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return FAIL;
+	if (!are_close(&out_vector, &out_vector_true)) return FAIL;
+	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return FAIL;
+	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return FAIL;
 
 	Vector_deinit(&in_vector);
 	Vector_deinit(&out_vector);
+	Vector_deinit(&out_vector_true);
+	Vector_deinit(&out_vector_transpose_true);
+	Vector_deinit(&in_vector_transpose);
+	Vector_deinit(&out_vector_transpose);
 	COOMatrix_free(&mat);
 	
 	printf("Success.\n");
@@ -129,6 +162,7 @@ int main() {
 		test_vector_print,
 		test_coomatrix_meta,
 		test_coomatrix_interface,
+		test_coomatrix_matvecs,
 	};
 	
 	size_t num_errors = 0;
