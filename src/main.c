@@ -6,6 +6,9 @@
 #include <stdlib.h>
 
 #define CLOSE_TOL 1e-10
+#define ANSI_COLOR_RED "\x1b[31m"
+#define ANSI_COLOR_GREEN "\x1b[32m"
+#define ANSI_COLOR_RESET "\x1b[0m"
 
 typedef enum { PASS = 0, FAIL = 1 } TestResult;
 typedef TestResult(*test_fn)(void);
@@ -24,7 +27,7 @@ bool are_close(const Vector* v_1, const Vector* v_2) {
 }
 
 TestResult fail_test(size_t line) {
-	printf("TEST FAILED ON LINE %zu\n", line);
+	printf(ANSI_COLOR_RED "TEST FAILED ON LINE %zu\n" ANSI_COLOR_RESET, line);
 	return FAIL;
 }
 
@@ -35,7 +38,7 @@ TestResult test_vector_print() {
 
 	Vector_deinit(&vector);
 	
-	printf("Success.\n");
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
 }
 
@@ -91,7 +94,7 @@ TestResult test_coomatrix_matvecs() {
 	Vector_deinit(&out_vector_transpose);
 	COOMatrix_free(&mat);
 	
-	printf("Success.\n");
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
 }
 
@@ -147,7 +150,7 @@ TestResult test_csrmatrix_matvecs() {
 	Vector_deinit(&out_vector_transpose);
 	CSRMatrix_free(&mat);
 	
-	printf("Success.\n");
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
 }
 
@@ -189,7 +192,7 @@ TestResult test_coomatrix_interface() {
 	Vector_deinit(&out_vector_bad);
 	COOMatrix_free(&mat);
 	
-	printf("Success.\n");
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
 }
 
@@ -214,7 +217,7 @@ TestResult test_coomatrix_meta() {
 	if (mat.col_idx != NULL) return fail_test(__LINE__);
 	if (mat.data != NULL) return fail_test(__LINE__);
 	
-	printf("Success.\n");
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
 }
 
@@ -233,7 +236,8 @@ int main() {
 		num_errors += tests[test_i]();
 	}
 	
-	printf("%zu errors.\n", num_errors);
+	printf((num_errors) ? ANSI_COLOR_RED "%zu errors.\n" ANSI_COLOR_RESET
+						: ANSI_COLOR_GREEN "%zu errors.\n" ANSI_COLOR_RESET, num_errors);
 	
 	return 0;
 }
