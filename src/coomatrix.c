@@ -1,6 +1,7 @@
 #include "csparse.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 COOMatrix COOMatrix_alloc(
 	const idx_t nrows,
@@ -61,6 +62,7 @@ MatvecError COOMatrix_matvec(
 	const COOMatrix* self = (COOMatrix*) ptr;
 	if (self->ncols != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
 	if (self->nrows != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
+	memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
 	for (idx_t nz_i = 0; nz_i < self->nonzeros; nz_i++) {
 		out_vec->array[self->row_idx[nz_i]] +=
 			self->data[nz_i] * in_vec->array[self->col_idx[nz_i]];
@@ -76,6 +78,7 @@ MatvecError COOMatrix_transpose_matvec(
 	const COOMatrix* self = (COOMatrix*) ptr;
 	if (self->nrows != in_vec->length) return INPUT_VECTOR_DIMENSION_MISMATCH;
 	if (self->ncols != out_vec->length) return OUTPUT_VECTOR_DIMENSION_MISMATCH;
+	memset(out_vec->array, 0, out_vec->length * sizeof(fp_t));
 	for (idx_t nz_i = 0; nz_i < self->nonzeros; nz_i++) {
 		out_vec->array[self->col_idx[nz_i]] +=
 			self->data[nz_i] * in_vec->array[self->row_idx[nz_i]];
