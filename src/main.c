@@ -23,6 +23,11 @@ bool are_close(const Vector* v_1, const Vector* v_2) {
 	return error_norm2(v_1, v_2) < CLOSE_TOL;
 }
 
+TestResult fail_test(size_t line) {
+	printf("TEST FAILED ON LINE %zu\n", line);
+	return FAIL;
+}
+
 TestResult test_vector_print() {
 	printf("test_vector_print()\n");
 	Vector vector = Vector_empty(10);
@@ -73,10 +78,10 @@ TestResult test_coomatrix_matvecs() {
 	memcpy(out_vector_true.array, &out_data_true, nrows * sizeof(fp_t));
 	memcpy(out_vector_transpose_true.array, &out_data_transpose_true, ncols * sizeof(fp_t));
 
-	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return FAIL;
-	if (!are_close(&out_vector, &out_vector_true)) return FAIL;
-	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return FAIL;
-	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return FAIL;
+	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
+	if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
+	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
+	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
 
 	Vector_deinit(&in_vector);
 	Vector_deinit(&out_vector);
@@ -129,10 +134,10 @@ TestResult test_csrmatrix_matvecs() {
 	memcpy(out_vector_true.array, &out_data_true, nrows * sizeof(fp_t));
 	memcpy(out_vector_transpose_true.array, &out_data_transpose_true, ncols * sizeof(fp_t));
 
-	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return FAIL;
-	if (!are_close(&out_vector, &out_vector_true)) return FAIL;
-	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return FAIL;
-	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return FAIL;
+	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
+	if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
+	if (sp_mat.transpose_matvec(&sp_mat, &in_vector_transpose, &out_vector_transpose) != NO_ERROR) return fail_test(__LINE__);
+	if (!are_close(&out_vector_transpose, &out_vector_transpose_true)) return fail_test(__LINE__);
 
 	Vector_deinit(&in_vector);
 	Vector_deinit(&out_vector);
@@ -155,9 +160,9 @@ TestResult test_coomatrix_interface() {
 	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
 	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
-	if (sp_mat.nrows(&sp_mat) != nrows) return FAIL;
-	if (sp_mat.ncols(&sp_mat) != ncols) return FAIL;
-	if (sp_mat.nnz(&sp_mat) != nnz) return FAIL;
+	if (sp_mat.nrows(&sp_mat) != nrows) return fail_test(__LINE__);
+	if (sp_mat.ncols(&sp_mat) != ncols) return fail_test(__LINE__);
+	if (sp_mat.nnz(&sp_mat) != nnz) return fail_test(__LINE__);
 
 	Vector in_vector_good = Vector_empty(ncols);
 	Vector out_vector_good = Vector_empty(nrows);
@@ -165,18 +170,18 @@ TestResult test_coomatrix_interface() {
 	Vector out_vector_bad = Vector_empty(nrows + 2);
 
 	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_good) != NO_ERROR)
-		return FAIL;
+		return fail_test(__LINE__);
 	if (sp_mat.matvec(&sp_mat, &in_vector_bad, &out_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
-		return FAIL;
+		return fail_test(__LINE__);
 	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
-		return FAIL;
+		return fail_test(__LINE__);
 	// Here in_ and out_ vectors are swapped since we're dealing with transposes
 	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_good) != NO_ERROR)
-		return FAIL;
+		return fail_test(__LINE__);
 	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_bad, &in_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
-		return FAIL;
+		return fail_test(__LINE__);
 	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
-		return FAIL;
+		return fail_test(__LINE__);
 	
 	Vector_deinit(&in_vector_good);
 	Vector_deinit(&in_vector_bad);
@@ -196,18 +201,18 @@ TestResult test_coomatrix_meta() {
 	
 	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
 	
-	if (mat.nrows != nrows) return FAIL;
-	if (mat.ncols != ncols) return FAIL;
-	if (mat.nonzeros != nnz) return FAIL;
+	if (mat.nrows != nrows) return fail_test(__LINE__);
+	if (mat.ncols != ncols) return fail_test(__LINE__);
+	if (mat.nonzeros != nnz) return fail_test(__LINE__);
 	
 	COOMatrix_free(&mat);
 
-	if (mat.nrows != 0) return FAIL;
-	if (mat.ncols != 0) return FAIL;
-	if (mat.nonzeros != 0) return FAIL;
-	if (mat.row_idx != NULL) return FAIL;
-	if (mat.col_idx != NULL) return FAIL;
-	if (mat.data != NULL) return FAIL;
+	if (mat.nrows != 0) return fail_test(__LINE__);
+	if (mat.ncols != 0) return fail_test(__LINE__);
+	if (mat.nonzeros != 0) return fail_test(__LINE__);
+	if (mat.row_idx != NULL) return fail_test(__LINE__);
+	if (mat.col_idx != NULL) return fail_test(__LINE__);
+	if (mat.data != NULL) return fail_test(__LINE__);
 	
 	printf("Success.\n");
 	return PASS;
