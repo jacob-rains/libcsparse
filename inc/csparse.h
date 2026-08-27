@@ -76,4 +76,25 @@ extern SparseMatrix COOMatrix_sparse_matrix(const void*);
 	.sparse_matrix = COOMatrix_sparse_matrix \
 }
 
+typedef struct {
+	idx_t nonzeros;
+	idx_t nrows;
+	idx_t ncols;
+	
+	idx_t* row_ptrs;
+	idx_t* col_idx;
+	fp_t* data;
+	
+	SparseMatrix(*sparse_matrix)(const void*);
+} CSRMatrix;
+
+extern CSRMatrix CSRMatrix_alloc(const idx_t, const idx_t, const idx_t);
+extern void CSRMatrix_free(CSRMatrix*);
+
+extern SparseMatrix CSRMatrix_sparse_matrix(const void*);
+
+#define INIT_CSRMATRIX { \
+	.sparse_matrix = CSRMatrix_sparse_matrix \
+}
+
 #endif // CSPARSE_H_
