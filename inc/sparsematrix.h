@@ -1,0 +1,135 @@
+#ifndef SPARSE_MATRIX_H_
+#define SPARSE_MATRIX_H_
+
+#include <stddef.h>
+
+typedef size_t idx_t;
+typedef double fp_t;
+
+typedef struct {
+	idx_t length;
+	fp_t* array;
+} Vector;
+
+extern Vector Vector_empty(const idx_t);
+extern Vector Vector_zeros(const idx_t);
+extern void Vector_deinit(Vector*);
+extern void Vector_print(const Vector*);
+
+typedef enum {
+	NO_ERROR,
+	INPUT_VECTOR_DIMENSION_MISMATCH,
+	OUTPUT_VECTOR_DIMENSION_MISMATCH
+} MatvecError;
+
+typedef struct {
+	const void* impl_ptr;
+	idx_t(*nrows)(const void*);
+	idx_t(*ncols)(const void*);
+	idx_t(*nnz)(const void*);
+	MatvecError(*matvec)(const void*, const Vector*, Vector*);
+	MatvecError(*transpose_matvec)(const void*, const Vector*, Vector*);
+} SparseMatrixVTable;
+
+typedef struct {
+	SparseMatrixVTable vtable;
+
+	idx_t(*nrows)(const void*);
+	idx_t(*ncols)(const void*);
+	idx_t(*nnz)(const void*);
+	MatvecError(*matvec)(const void*, const Vector*, Vector*);
+	MatvecError(*transpose_matvec)(const void*, const Vector*, Vector*);
+} SparseMatrix;
+
+static inline idx_t SparseMatrix_nrows(const void* ptr) {
+	const SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.nrows(self->vtable.impl_ptr);
+}
+
+static inline idx_t SparseMatrix_ncols(const void* ptr) {
+	const SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.ncols(self->vtable.impl_ptr);
+}
+
+static inline idx_t SparseMatrix_nnz(const void* ptr) {
+	const SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.nnz(self->vtable.impl_ptr);
+}
+
+static inline MatvecError SparseMatrix_matvec(
+	const void* ptr,
+	const Vector* in_vec_ptr,
+	Vector* out_vec_ptr
+) {
+	const SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.matvec(
+		self->vtable.impl_ptr,
+		in_vec_ptr,
+		out_vec_ptr
+	);
+}
+
+static inline MatvecError SparseMatrix_transpose_matvec(
+	const void* ptr,
+	const Vector* in_vec_ptr,
+	Vector* out_vec_ptr
+) {
+	const SparseMatrix* self = (SparseMatrix*) ptr;
+	return self->vtable.transpose_matvec(
+		self->vtable.impl_ptr,
+		in_vec_ptr,
+		out_vec_ptr
+	);
+}
+
+#define INIT_SPARSEMATRIX_INTERFACE { \
+	.nrows = SparseMatrix_nrows, \
+	.ncols = SparseMatrix_ncols, \
+	.nnz = SparseMatrix_nnz, \
+	.matvec = SparseMatrix_matvec, \
+	.transpose_matvec = SparseMatrix_transpose_matvec \
+}
+
+typedef struct {
+	idx_t nonzeros;
+	idx_t nrows;
+	idx_t ncols;
+	
+	idx_t* row_idx;
+	idx_t* col_idx;
+	fp_t* data;
+	
+	SparseMatrix(*sparse_matrix)(const void*);
+} COOMatrix;
+
+extern COOMatrix COOMatrix_alloc(const idx_t, const idx_t, const idx_t);
+extern void COOMatrix_free(COOMatrix*);
+
+extern SparseMatrix COOMatrix_sparse_matrix(const void*);
+
+#define INIT_COOMATRIX { \
+	.sparse_matrix = COOMatrix_sparse_matrix \
+}
+
+typedef struct {
+	idx_t nonzeros;
+	idx_t nrows;
+	idx_t ncols;
+	
+	idx_t* row_ptrs;
+	idx_t* col_idx;
+	fp_t* data;
+	
+	SparseMatrix(*sparse_matrix)(const void*);
+} CSRMatrix;
+
+extern CSRMatrix CSRMatrix_alloc(const idx_t, const idx_t, const idx_t);
+extern void CSRMatrix_free(CSRMatrix*);
+
+extern SparseMatrix CSRMatrix_sparse_matrix(const void*);
+
+#define INIT_CSRMATRIX { \
+	.sparse_matrix = CSRMatrix_sparse_matrix \
+}
+
+#endif // SPARSE_MATRIX_H_

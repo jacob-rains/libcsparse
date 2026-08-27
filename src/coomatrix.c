@@ -1,4 +1,4 @@
-#include "csparse.h"
+#include "sparsematrix.h"
 
 #include <stdlib.h>
 #include <string.h>

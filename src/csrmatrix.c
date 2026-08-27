@@ -1,7 +1,6 @@
-#include "csparse.h"
+#include "sparsematrix.h"
 
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 
 CSRMatrix CSRMatrix_alloc(
