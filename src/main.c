@@ -33,7 +33,7 @@ TestResult fail_test(size_t line) {
 
 TestResult test_vector_print() {
 	printf("test_vector_print()\n");
-	Vector vector = Vector_empty(10);
+	Vector vector = Vector_zeros(10);
 	Vector_print(&vector);
 
 	Vector_deinit(&vector);

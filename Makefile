@@ -58,6 +58,9 @@ allclean: clean
 	rm -f compile_commands.json
 .PHONY: allclean
 
+valgrind: $(EXE)
+	valgrind --leak-check=full --show-leak-kinds=all ./$(EXE)
+
 # Format sources
 format:
 	@for source in $(SRCS) $(INCS); \
