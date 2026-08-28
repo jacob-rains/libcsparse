@@ -66,11 +66,47 @@ TestResult test_coomatrix_get() {
 	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
 	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
+	if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
 	if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
 	if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
 	if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
 
 	COOMatrix_free(&mat);
+
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
+TestResult test_csrmatrix_get() {
+	printf("test_csrmatrix_get()\n");
+	idx_t nrows = 8;
+	idx_t ncols = 6;
+	idx_t nnz = 7;
+	
+	CSRMatrix mat = CSRMatrix_alloc(nrows, ncols, nnz);
+    // [1   |  3     ]
+    // [  2 |        ]
+    // [----+--------] // Intentional blank line
+    // [    | -1     ]
+    // [    |    3   ]
+    // [    |    9  3]
+    // [----+--------] // Intentional blank bottom lines
+    // [----+--------]
+    //      ^ Intentional blank column
+	const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7, 7, 7 };
+	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+	memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
+	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+	if (sp_mat.get(&sp_mat, 2, 2) != 0) return fail_test(__LINE__);
+	if (sp_mat.get(&sp_mat, 5, 4) != 9) return fail_test(__LINE__);
+	if (sp_mat.get(&sp_mat, 5, 5) != 3) return fail_test(__LINE__);
+	if (sp_mat.get(&sp_mat, 6, 2) != 0) return fail_test(__LINE__);
+
+	CSRMatrix_free(&mat);
 
 	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
@@ -258,8 +294,9 @@ TestResult test_coomatrix_meta() {
 int main() {
 	test_fn tests[] = {
 		test_vector_print,
-		test_coomatrix_meta,
+		test_csrmatrix_get,
 		test_coomatrix_get,
+		test_coomatrix_meta,
 		test_coomatrix_interface,
 		test_coomatrix_matvecs,
 		test_csrmatrix_matvecs,

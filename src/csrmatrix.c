@@ -54,6 +54,30 @@ idx_t CSRMatrix_nnz(const void* ptr) {
 	return self->nonzeros;
 }
 
+fp_t CSRMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
+	const CSRMatrix* self = (CSRMatrix*) ptr;
+	
+	idx_t left_ptr = self->row_ptrs[row];
+	idx_t right_ptr = self->row_ptrs[row + 1] - 1;
+	if (left_ptr == right_ptr + 1) return 0;
+
+	idx_t guess_ptr = (left_ptr + right_ptr) >> 1;
+
+	if (self->col_idx[left_ptr] == col) return self->data[left_ptr];
+	if (self->col_idx[right_ptr] == col) return self->data[right_ptr];
+	if (self->col_idx[guess_ptr] == col) return self->data[guess_ptr];
+
+	// binary search for column index matching given column
+	while (guess_ptr != left_ptr) {
+		const idx_t guess_col = self->col_idx[guess_ptr];
+		if (guess_col == col) return self->data[guess_ptr];
+		if (guess_col > col) right_ptr = guess_ptr;
+		else left_ptr = guess_ptr;
+		guess_ptr = (right_ptr + left_ptr) >> 1;
+	}
+	return 0;
+}
+
 MatvecError CSRMatrix_matvec(
 	const void* ptr,
 	const Vector* in_vec,
@@ -97,6 +121,7 @@ SparseMatrix CSRMatrix_sparse_matrix(const void* ptr) {
 		.nrows_impl = CSRMatrix_nrows,
 		.ncols_impl = CSRMatrix_ncols,
 		.nnz_impl = CSRMatrix_nnz,
+		.get_impl = CSRMatrix_get,
 		.matvec_impl = CSRMatrix_matvec,
 		.transpose_matvec_impl = CSRMatrix_transpose_matvec
 	};
