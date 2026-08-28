@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include "preconditioners.h"
+#include "sparsematrix.h"
 
 typedef struct {
 	bool converged;
@@ -10,16 +11,34 @@ typedef struct {
 
 typedef struct {
 	void* impl_ptr;
-	SolverResult(*solve_impl)(void*, SparseMatrix*, Vector*, Vector*, Vector*);
+	SolverResult(*solve_impl)(void*, const SparseMatrix*, const Vector*, Vector*);
 } SolverVTable;
 
 typedef struct {
-	SolverResult(*solve)(void*, SparseMatrix*, Vector*, Vector*, Vector*);
+	SolverVTable vtable;
+
+	SolverResult(*solve)(void*, const SparseMatrix*, const Vector*, Vector*);
 } Solver;
+
+static inline SolverResult solve(void* ptr, const SparseMatrix* mat, const Vector* rhs, Vector* soln) {
+	Solver* self = (Solver*) ptr;
+	return self->vtable.solve_impl(self->vtable.impl_ptr, mat, rhs, soln);
+}
 
 typedef struct {
 	fp_t tol;
 	Preconditioner* preconditioner;
+
+	Solver(*solver)(const void*);
 } PBiCGStab;
+
+extern PBiCGStab PBiCGStab_alloc(const idx_t);
+extern void PBiCGStab_free(PBiCGStab*);
+
+extern Solver PBiCGStab_solver(const void*);
+
+#define INIT_PBICGSTAB { \
+	.solver = PBiCGStab_solver, \
+}
 
 #endif // SOLVERS_H_

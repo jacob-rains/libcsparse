@@ -87,7 +87,7 @@ static inline MatvecError SparseMatrix_transpose_matvec(
 	.ncols = SparseMatrix_ncols, \
 	.nnz = SparseMatrix_nnz, \
 	.matvec = SparseMatrix_matvec, \
-	.transpose_matvec = SparseMatrix_transpose_matvec \
+	.transpose_matvec = SparseMatrix_transpose_matvec, \
 }
 
 typedef struct {
@@ -108,7 +108,7 @@ extern void COOMatrix_free(COOMatrix*);
 extern SparseMatrix COOMatrix_sparse_matrix(const void*);
 
 #define INIT_COOMATRIX { \
-	.sparse_matrix = COOMatrix_sparse_matrix \
+	.sparse_matrix = COOMatrix_sparse_matrix, \
 }
 
 typedef struct {
@@ -129,7 +129,7 @@ extern void CSRMatrix_free(CSRMatrix*);
 extern SparseMatrix CSRMatrix_sparse_matrix(const void*);
 
 #define INIT_CSRMATRIX { \
-	.sparse_matrix = CSRMatrix_sparse_matrix \
+	.sparse_matrix = CSRMatrix_sparse_matrix, \
 }
 
 #endif // SPARSE_MATRIX_H_

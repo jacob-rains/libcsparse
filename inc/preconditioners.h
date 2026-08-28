@@ -5,30 +5,45 @@
 
 typedef struct {
 	void* impl_ptr;
-	void(*compute_preconditioner_impl)(void*, SparseMatrix*);
-	void(*precondition_impl)(void*, Vector*);
+	void(*compute_preconditioner_impl)(void*, const SparseMatrix*);
+	void(*precondition_impl)(const void*, Vector*);
 } PreconditionerVTable;
 
 typedef struct {
 	PreconditionerVTable vtable;
 
-	void(*compute_preconditioner)(void*, SparseMatrix*);
-	void(*precondition)(void*, Vector*);
+	void(*compute_preconditioner)(void*, const SparseMatrix*);
+	void(*precondition)(const void*, Vector*);
 } Preconditioner;
 
-static inline void Preconditioner_compute_preconditioner(void* ptr, SparseMatrix* mat) {
+static inline void Preconditioner_compute_preconditioner(void* ptr, const SparseMatrix* mat) {
 	Preconditioner* self = (Preconditioner*) ptr;
 	self->vtable.compute_preconditioner_impl(self->vtable.impl_ptr, mat);
 }
 
-static inline void Preconditioner_precondition(void* ptr, Vector* vec) {
-	Preconditioner* self = (Preconditioner*) ptr;
+static inline void Preconditioner_precondition(const void* ptr, Vector* vec) {
+	const Preconditioner* self = (Preconditioner*) ptr;
 	self->vtable.precondition_impl(self->vtable.impl_ptr, vec);
 }
 
 #define INIT_PRECONDITIONER { \
 	.compute_preconditioner = Preconditioner_compute_preconditioner, \
-	.precondition = Preconditioner_precondition \
+	.precondition = Preconditioner_precondition, \
+}
+
+typedef struct {
+	Vector* diag;
+
+	Preconditioner(*preconditioner)(const void*);
+} JacobiPreconditioner;
+
+extern JacobiPreconditioner JacobiPreconditioner_alloc(const idx_t);
+extern void JacobiPreconditioner_free(JacobiPreconditioner*);
+
+extern Preconditioner JacobiPreconditioner_preconditioner(const void*);
+
+#define INIT_JACOBI_PRECONDITIONER { \
+	.preconditioner = JacobiPreconditioner_preconditioner, \
 }
 
 #endif // PRECONDITIONERS_H_
