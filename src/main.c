@@ -48,7 +48,7 @@ TestResult test_coomatrix_get() {
 	idx_t ncols = 6;
 	idx_t nnz = 7;
 
-	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -83,7 +83,7 @@ TestResult test_csrmatrix_get() {
 	idx_t ncols = 6;
 	idx_t nnz = 7;
 	
-	CSRMatrix mat = CSRMatrix_alloc(nrows, ncols, nnz);
+	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -118,7 +118,7 @@ TestResult test_coomatrix_matvecs() {
 	idx_t ncols = 6;
 	idx_t nnz = 7;
 	
-	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -174,7 +174,7 @@ TestResult test_csrmatrix_matvecs() {
 	idx_t ncols = 6;
 	idx_t nnz = 7;
 	
-	CSRMatrix mat = CSRMatrix_alloc(nrows, ncols, nnz);
+	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
     // [----+--------] // Intentional blank line
@@ -230,7 +230,7 @@ TestResult test_coomatrix_interface() {
 	idx_t ncols = 5;
 	idx_t nnz = 10;
 	
-	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
 	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
 
 	if (sp_mat.nrows(&sp_mat) != nrows) return fail_test(__LINE__);
@@ -272,7 +272,7 @@ TestResult test_coomatrix_meta() {
 	idx_t ncols = 5;
 	idx_t nnz = 10;
 	
-	COOMatrix mat = COOMatrix_alloc(nrows, ncols, nnz);
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
 	
 	if (mat.nrows != nrows) return fail_test(__LINE__);
 	if (mat.ncols != ncols) return fail_test(__LINE__);

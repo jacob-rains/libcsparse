@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-COOMatrix COOMatrix_alloc(
+COOMatrix COOMatrix_init(
 	const idx_t nrows,
 	const idx_t ncols,
 	const idx_t nnz

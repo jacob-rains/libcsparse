@@ -37,7 +37,7 @@ typedef struct {
 	Preconditioner(*preconditioner)(const void*);
 } JacobiPreconditioner;
 
-extern JacobiPreconditioner JacobiPreconditioner_alloc(const idx_t);
+extern JacobiPreconditioner JacobiPreconditioner_init(const idx_t);
 extern void JacobiPreconditioner_free(JacobiPreconditioner*);
 
 extern Preconditioner JacobiPreconditioner_preconditioner(const void*);

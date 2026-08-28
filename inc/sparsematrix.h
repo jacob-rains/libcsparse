@@ -110,7 +110,7 @@ typedef struct {
 	SparseMatrix(*sparse_matrix)(const void*);
 } COOMatrix;
 
-extern COOMatrix COOMatrix_alloc(const idx_t, const idx_t, const idx_t);
+extern COOMatrix COOMatrix_init(const idx_t, const idx_t, const idx_t);
 extern void COOMatrix_free(COOMatrix*);
 
 extern SparseMatrix COOMatrix_sparse_matrix(const void*);
@@ -131,7 +131,7 @@ typedef struct {
 	SparseMatrix(*sparse_matrix)(const void*);
 } CSRMatrix;
 
-extern CSRMatrix CSRMatrix_alloc(const idx_t, const idx_t, const idx_t);
+extern CSRMatrix CSRMatrix_init(const idx_t, const idx_t, const idx_t);
 extern void CSRMatrix_free(CSRMatrix*);
 
 extern SparseMatrix CSRMatrix_sparse_matrix(const void*);

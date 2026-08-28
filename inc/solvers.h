@@ -32,7 +32,7 @@ typedef struct {
 	Solver(*solver)(const void*);
 } PBiCGStab;
 
-extern PBiCGStab PBiCGStab_alloc(const idx_t);
+extern PBiCGStab PBiCGStab_init(const idx_t);
 extern void PBiCGStab_free(PBiCGStab*);
 
 extern Solver PBiCGStab_solver(const void*);
