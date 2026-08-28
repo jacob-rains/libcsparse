@@ -90,11 +90,11 @@ SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
 	SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
 	SparseMatrixVTable result_vtable = {
 		.impl_ptr = ptr,
-		.nrows = COOMatrix_nrows,
-		.ncols = COOMatrix_ncols,
-		.nnz = COOMatrix_nnz,
-		.matvec = COOMatrix_matvec,
-		.transpose_matvec = COOMatrix_transpose_matvec
+		.nrows_impl = COOMatrix_nrows,
+		.ncols_impl = COOMatrix_ncols,
+		.nnz_impl = COOMatrix_nnz,
+		.matvec_impl = COOMatrix_matvec,
+		.transpose_matvec_impl = COOMatrix_transpose_matvec
 	};
 	result.vtable = result_vtable;
 

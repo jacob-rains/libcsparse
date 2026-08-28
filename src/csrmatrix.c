@@ -94,11 +94,11 @@ SparseMatrix CSRMatrix_sparse_matrix(const void* ptr) {
 	SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
 	SparseMatrixVTable result_vtable = {
 		.impl_ptr = ptr,
-		.nrows = CSRMatrix_nrows,
-		.ncols = CSRMatrix_ncols,
-		.nnz = CSRMatrix_nnz,
-		.matvec = CSRMatrix_matvec,
-		.transpose_matvec = CSRMatrix_transpose_matvec
+		.nrows_impl = CSRMatrix_nrows,
+		.ncols_impl = CSRMatrix_ncols,
+		.nnz_impl = CSRMatrix_nnz,
+		.matvec_impl = CSRMatrix_matvec,
+		.transpose_matvec_impl = CSRMatrix_transpose_matvec
 	};
 	result.vtable = result_vtable;
 
