@@ -58,6 +58,12 @@ allclean: clean
 	rm -f compile_commands.json
 .PHONY: allclean
 
+re: allclean all
+.PHONY: re
+
+rerun: allclean run
+.PHONY: rerun
+
 valgrind: $(EXE)
 	valgrind --leak-check=full --show-leak-kinds=all ./$(EXE)
 
