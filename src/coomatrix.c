@@ -54,6 +54,15 @@ idx_t COOMatrix_nnz(const void* ptr) {
 	return self->nonzeros;
 }
 
+fp_t COOMatrix_get(const void* ptr, const idx_t row, const idx_t col) {
+	const COOMatrix* self = (COOMatrix*) ptr;
+	for (idx_t nz_i = 0; nz_i < self->nonzeros; nz_i++) {
+		if ((self->row_idx[nz_i] == row) && (self->col_idx[nz_i] == col))
+			return self->data[nz_i];
+	}
+	return 0;
+}
+
 MatvecError COOMatrix_matvec(
 	const void* ptr,
 	const Vector* in_vec,
@@ -93,6 +102,7 @@ SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
 		.nrows_impl = COOMatrix_nrows,
 		.ncols_impl = COOMatrix_ncols,
 		.nnz_impl = COOMatrix_nnz,
+		.get_impl = COOMatrix_get,
 		.matvec_impl = COOMatrix_matvec,
 		.transpose_matvec_impl = COOMatrix_transpose_matvec
 	};
