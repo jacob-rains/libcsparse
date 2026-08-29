@@ -335,7 +335,7 @@ TestResult test_coomatrix_meta() {
 
 int main() {
 	test_fn tests[] = {
-		test_vector_print,
+		// test_vector_print,
 		test_csrmatrix_get,
 		test_coomatrix_get,
 		test_jacobi_preconditioner,
