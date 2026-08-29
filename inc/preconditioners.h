@@ -32,15 +32,16 @@ static inline void Preconditioner_precondition(const void* ptr, Vector* vec) {
 }
 
 typedef struct {
-	Vector* diag;
+	idx_t size;
+	fp_t* diag;
 
-	Preconditioner(*preconditioner)(const void*);
+	Preconditioner(*preconditioner)(void*);
 } JacobiPreconditioner;
 
-extern JacobiPreconditioner JacobiPreconditioner_init(const idx_t);
+extern JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix*);
 extern void JacobiPreconditioner_free(JacobiPreconditioner*);
 
-extern Preconditioner JacobiPreconditioner_preconditioner(const void*);
+extern Preconditioner JacobiPreconditioner_preconditioner(void*);
 
 #define INIT_JACOBI_PRECONDITIONER { \
 	.preconditioner = JacobiPreconditioner_preconditioner, \

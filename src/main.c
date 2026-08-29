@@ -112,6 +112,48 @@ TestResult test_csrmatrix_get() {
 	return PASS;
 }
 
+TestResult test_jacobi_preconditioner() {
+	printf("test_jacobi_preconditioner()\n");
+	idx_t nrows = 6;
+	idx_t ncols = 6;
+	idx_t nnz = 7;
+
+	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
+    // [1   |  3     ]
+    // [  2 |        ]
+    // [----+--------] // Intentional blank line
+    // [    | -1     ]
+    // [    |    3   ]
+    // [    |    9  3]
+    //      ^ Intentional blank column
+	const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7 };
+	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
+	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+	memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
+	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+	Preconditioner precon = jacobi_precon.preconditioner(&jacobi_precon);
+	Vector in_vec = Vector_zeros(nrows);
+	const fp_t in_vec_data[] = { 1, 2, 0, -1, 3, 3 };
+	memcpy(in_vec.array, &in_vec_data, nrows * sizeof(fp_t));
+	Vector true_precon_vec = Vector_zeros(nrows);
+	const fp_t true_precon_vec_data[] = { 1, 1, 0, 1, 1, 1 };
+	memcpy(true_precon_vec.array, &true_precon_vec_data, nrows * sizeof(fp_t));
+
+	precon.compute_preconditioner(&precon, &sp_mat);
+	precon.precondition(&precon, &in_vec);
+
+	if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
+
+	JacobiPreconditioner_free(&jacobi_precon);
+	CSRMatrix_free(&mat);
+
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
 TestResult test_coomatrix_matvecs() {
 	printf("test_coomatrix_matvecs()\n");
 	idx_t nrows = 8;
@@ -296,6 +338,7 @@ int main() {
 		test_vector_print,
 		test_csrmatrix_get,
 		test_coomatrix_get,
+		test_jacobi_preconditioner,
 		test_coomatrix_meta,
 		test_coomatrix_interface,
 		test_coomatrix_matvecs,
