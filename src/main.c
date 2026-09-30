@@ -118,6 +118,7 @@ TestResult test_jacobi_preconditioner() {
 	idx_t ncols = 6;
 	idx_t nnz = 7;
 
+	// Initialize CSR Matrix
 	CSRMatrix mat = CSRMatrix_init(nrows, ncols, nnz);
     // [1   |  3     ]
     // [  2 |        ]
@@ -129,24 +130,40 @@ TestResult test_jacobi_preconditioner() {
 	const idx_t mat_rows[] = { 0, 2, 3, 3, 4, 5, 7 };
 	const idx_t mat_cols[] = { 0, 3, 1, 3, 4, 4, 5 };
 	const fp_t mat_data[] = { 1, 3, 2, -1, 3, 9, 3 };
+
+	// Copy data to CSR Matrix
 	memcpy(mat.row_ptrs, &mat_rows, (nrows + 1) * sizeof(idx_t));
 	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
 	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+
+	// Get SparseMatrix interface from CSRMatrix
 	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+	// Initialize Jacobi Preconditioner
 	JacobiPreconditioner jacobi_precon = JacobiPreconditioner_init(&sp_mat);
+
+	// Get preconditioner interface
 	Preconditioner precon = jacobi_precon.preconditioner(&jacobi_precon);
+
+	// Initialize input vector
 	Vector in_vec = Vector_zeros(nrows);
 	const fp_t in_vec_data[] = { 1, 2, 0, -1, 3, 3 };
 	memcpy(in_vec.array, &in_vec_data, nrows * sizeof(fp_t));
+
+	// Initialize true result for testing
 	Vector true_precon_vec = Vector_zeros(nrows);
 	const fp_t true_precon_vec_data[] = { 1, 1, 0, 1, 1, 1 };
 	memcpy(true_precon_vec.array, &true_precon_vec_data, nrows * sizeof(fp_t));
 
+	// Compute preconditioner from matrix
 	precon.compute_preconditioner(&precon, &sp_mat);
+	// Precondition input vector
 	precon.precondition(&precon, &in_vec);
 
+	// Test equality
 	if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
 
+	// Free memory
 	JacobiPreconditioner_free(&jacobi_precon);
 	CSRMatrix_free(&mat);
 
