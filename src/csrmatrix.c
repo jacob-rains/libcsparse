@@ -8,7 +8,9 @@ CSRMatrix CSRMatrix_init(
 	const idx_t ncols,
 	const idx_t nnz
 ) {
-	CSRMatrix result = INIT_CSRMATRIX;
+	CSRMatrix result = {
+		.sparse_matrix = CSRMatrix_sparse_matrix,
+	};
 	
 	result.nrows = nrows;
 	result.ncols = ncols;
@@ -115,7 +117,14 @@ MatvecError CSRMatrix_transpose_matvec(
 }
 
 SparseMatrix CSRMatrix_sparse_matrix(const void* ptr) {
-	SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
+	SparseMatrix result = {
+		.nrows = SparseMatrix_nrows,
+		.ncols = SparseMatrix_ncols,
+		.nnz = SparseMatrix_nnz,
+		.get = SparseMatrix_get,
+		.matvec = SparseMatrix_matvec,
+		.transpose_matvec = SparseMatrix_transpose_matvec,
+	};
 	SparseMatrixVTable result_vtable = {
 		.impl_ptr = ptr,
 		.nrows_impl = CSRMatrix_nrows,

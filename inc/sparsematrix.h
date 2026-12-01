@@ -89,15 +89,6 @@ static inline MatvecError SparseMatrix_transpose_matvec(
 	);
 }
 
-#define INIT_SPARSEMATRIX_INTERFACE { \
-	.nrows = SparseMatrix_nrows, \
-	.ncols = SparseMatrix_ncols, \
-	.nnz = SparseMatrix_nnz, \
-	.get = SparseMatrix_get, \
-	.matvec = SparseMatrix_matvec, \
-	.transpose_matvec = SparseMatrix_transpose_matvec, \
-}
-
 typedef struct {
 	idx_t nonzeros;
 	idx_t nrows;
@@ -114,10 +105,6 @@ extern COOMatrix COOMatrix_init(const idx_t, const idx_t, const idx_t);
 extern void COOMatrix_free(COOMatrix*);
 
 extern SparseMatrix COOMatrix_sparse_matrix(const void*);
-
-#define INIT_COOMATRIX { \
-	.sparse_matrix = COOMatrix_sparse_matrix, \
-}
 
 typedef struct {
 	idx_t nonzeros;
