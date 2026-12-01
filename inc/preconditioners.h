@@ -26,7 +26,7 @@ static inline void Preconditioner_precondition(const void* ptr, Vector* vec) {
 	self->vtable.precondition_impl(self->vtable.impl_ptr, vec);
 }
 
-#define INIT_PRECONDITIONER { \
+#define INIT_PRECONDITIONER_INTERFACE { \
 	.compute_preconditioner = Preconditioner_compute_preconditioner, \
 	.precondition = Preconditioner_precondition, \
 }
@@ -42,9 +42,5 @@ extern JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix*);
 extern void JacobiPreconditioner_free(JacobiPreconditioner*);
 
 extern Preconditioner JacobiPreconditioner_preconditioner(void*);
-
-#define INIT_JACOBI_PRECONDITIONER { \
-	.preconditioner = JacobiPreconditioner_preconditioner, \
-}
 
 #endif // PRECONDITIONERS_H_

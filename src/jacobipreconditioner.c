@@ -2,7 +2,9 @@
 #include <stdlib.h>
 
 JacobiPreconditioner JacobiPreconditioner_init(const SparseMatrix* matrix) {
-	JacobiPreconditioner result = INIT_JACOBI_PRECONDITIONER;
+	JacobiPreconditioner result = {
+		.preconditioner = JacobiPreconditioner_preconditioner,
+	};
 	result.size = matrix->nrows(matrix);
 	result.diag = (fp_t*) malloc(matrix->nrows(matrix) * sizeof(fp_t));
 
@@ -31,7 +33,7 @@ void Jacobi_precondition(const void* ptr, Vector* vector) {
 }
 
 Preconditioner JacobiPreconditioner_preconditioner(void* ptr) {
-	Preconditioner result = INIT_PRECONDITIONER;
+	Preconditioner result = INIT_PRECONDITIONER_INTERFACE;
 
 	PreconditionerVTable result_vtable = {
 		.impl_ptr = ptr,
