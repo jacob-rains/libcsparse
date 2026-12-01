@@ -89,6 +89,15 @@ static inline MatvecError SparseMatrix_transpose_matvec(
 	);
 }
 
+#define INIT_SPARSEMATRIX_INTERFACE { \
+	.nrows = SparseMatrix_nrows, \
+	.ncols = SparseMatrix_ncols, \
+	.nnz = SparseMatrix_nnz, \
+	.get = SparseMatrix_get, \
+	.matvec = SparseMatrix_matvec, \
+	.transpose_matvec = SparseMatrix_transpose_matvec, \
+}
+
 typedef struct {
 	idx_t nonzeros;
 	idx_t nrows;
@@ -122,9 +131,5 @@ extern CSRMatrix CSRMatrix_init(const idx_t, const idx_t, const idx_t);
 extern void CSRMatrix_free(CSRMatrix*);
 
 extern SparseMatrix CSRMatrix_sparse_matrix(const void*);
-
-#define INIT_CSRMATRIX { \
-	.sparse_matrix = CSRMatrix_sparse_matrix, \
-}
 
 #endif // SPARSE_MATRIX_H_

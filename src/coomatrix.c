@@ -98,14 +98,7 @@ MatvecError COOMatrix_transpose_matvec(
 }
 
 SparseMatrix COOMatrix_sparse_matrix(const void* ptr) {
-	SparseMatrix result = {
-		.nrows = SparseMatrix_nrows,
-		.ncols = SparseMatrix_ncols,
-		.nnz = SparseMatrix_nnz,
-		.get = SparseMatrix_get,
-		.matvec = SparseMatrix_matvec,
-		.transpose_matvec = SparseMatrix_transpose_matvec,
-	};
+	SparseMatrix result = INIT_SPARSEMATRIX_INTERFACE;
 	SparseMatrixVTable result_vtable = {
 		.impl_ptr = ptr,
 		.nrows_impl = COOMatrix_nrows,
