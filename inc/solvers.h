@@ -20,9 +20,13 @@ typedef struct {
 	SolverResult(*solve)(void*, const SparseMatrix*, const Vector*, Vector*);
 } Solver;
 
-static inline SolverResult solve(void* ptr, const SparseMatrix* mat, const Vector* rhs, Vector* soln) {
+static inline SolverResult Solver_solve(void* ptr, const SparseMatrix* mat, const Vector* rhs, Vector* soln) {
 	Solver* self = (Solver*) ptr;
 	return self->vtable.solve_impl(self->vtable.impl_ptr, mat, rhs, soln);
+}
+
+#define INIT_SOLVER_INTERFACE { \
+	.solve = Solver_solve, \
 }
 
 typedef struct {
@@ -36,9 +40,5 @@ extern PBiCGStab PBiCGStab_init(const idx_t);
 extern void PBiCGStab_free(PBiCGStab*);
 
 extern Solver PBiCGStab_solver(const void*);
-
-#define INIT_PBICGSTAB { \
-	.solver = PBiCGStab_solver, \
-}
 
 #endif // SOLVERS_H_
