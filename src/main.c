@@ -68,6 +68,23 @@ TestResult test_vector_dot() {
 	return PASS;
 }
 
+TestResult test_vector_norm() {
+	printf("test_vector_norm()\n");
+	const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
+	Vector vector = Vector_empty(3);
+	memcpy(vector.array, &vector_array, 3 * sizeof(fp_t));
+	const fp_t true_norm = 3.298336702036346;
+	const fp_t test_norm = Vector_norm(&vector);
+	fflush(stdout);
+	if (!is_close(true_norm, test_norm))
+		return fail_test(__LINE__);
+
+	Vector_deinit(&vector);
+	
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
 TestResult test_coomatrix_get() {
 	printf("test_coomatrix_get()\n");
 	idx_t nrows = 8;
@@ -380,6 +397,7 @@ int main() {
 	test_fn tests[] = {
 		// test_vector_print,
 		test_vector_dot,
+		test_vector_norm,
 		test_csrmatrix_get,
 		test_coomatrix_get,
 		test_jacobi_preconditioner,
