@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
 
 #define CLOSE_TOL 1e-10
 #define ANSI_COLOR_RED "\x1b[31m"
@@ -37,6 +38,27 @@ TestResult test_vector_print() {
 	Vector_print(&vector);
 
 	Vector_deinit(&vector);
+	
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
+TestResult test_vector_dot() {
+	printf("test_vector_dot()\n");
+	const fp_t vector_1_array[] = { 2.345, 2.3, -0.3 };
+	const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
+	Vector vector_1 = Vector_empty(3);
+	Vector vector_2 = Vector_empty(3);
+	memcpy(vector_1.array, &vector_1_array, 3 * sizeof(fp_t));
+	memcpy(vector_2.array, &vector_2_array, 3 * sizeof(fp_t));
+	const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
+	const fp_t test_product = Vector_dot(&vector_1, &vector_2);
+	fflush(stdout);
+	if (fabs(true_product - test_product) > CLOSE_TOL * fabs(true_product))
+		return fail_test(__LINE__);
+
+	Vector_deinit(&vector_1);
+	Vector_deinit(&vector_2);
 	
 	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
@@ -353,6 +375,7 @@ TestResult test_coomatrix_meta() {
 int main() {
 	test_fn tests[] = {
 		// test_vector_print,
+		test_vector_dot,
 		test_csrmatrix_get,
 		test_coomatrix_get,
 		test_jacobi_preconditioner,

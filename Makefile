@@ -6,6 +6,9 @@ CFLAGS := -O3 -Wall -Wextra
 AR := ar
 ARFLAGS := -rcs
 
+# External libraries used
+EXT_LIBS := m
+
 # File extensions
 SRC_EXT := .c
 INC_EXT := .h
@@ -81,7 +84,7 @@ compile_commands.json compile_commands:
 
 # Build executable linking library
 $(EXE): $(SRC_DIR)/main.c $(LIB) $(INCS)
-	$(CC) $(CFLAGS) $< -o $@ -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME)
+	$(CC) $(CFLAGS) $< -o $@ -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME) $(addprefix -l,$(EXT_LIBS))
 
 # Build library from object files
 $(LIB): $(OBJS)
@@ -89,4 +92,4 @@ $(LIB): $(OBJS)
 
 # Compile sources into object files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(INCS)
-	$(CC) $(CFLAGS) -static -c $< -o $@ -I$(INC_DIR)
+	$(CC) $(CFLAGS) -static -c $< -o $@ -I$(INC_DIR) $(addprefix -l,$(EXT_LIBS))

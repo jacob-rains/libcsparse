@@ -16,6 +16,9 @@ extern Vector Vector_zeros(const idx_t);
 extern void Vector_deinit(Vector*);
 extern void Vector_print(const Vector*);
 
+extern fp_t Vector_dot(const Vector*, const Vector*);
+extern fp_t Vector_norm(const Vector*);
+
 typedef enum {
 	NO_ERROR,
 	INPUT_VECTOR_DIMENSION_MISMATCH,
