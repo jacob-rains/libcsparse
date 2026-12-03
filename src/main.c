@@ -23,6 +23,10 @@ fp_t error_norm2(const Vector* v_1, const Vector* v_2) {
 	return result;
 }
 
+bool is_close(const fp_t num_1, const fp_t num_2) {
+	return fabs(num_1 - num_2) < CLOSE_TOL;
+}
+
 bool are_close(const Vector* v_1, const Vector* v_2) {
 	return error_norm2(v_1, v_2) < CLOSE_TOL;
 }
@@ -54,7 +58,7 @@ TestResult test_vector_dot() {
 	const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
 	const fp_t test_product = Vector_dot(&vector_1, &vector_2);
 	fflush(stdout);
-	if (fabs(true_product - test_product) > CLOSE_TOL * fabs(true_product))
+	if (!is_close(true_product, test_product))
 		return fail_test(__LINE__);
 
 	Vector_deinit(&vector_1);
