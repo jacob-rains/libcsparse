@@ -43,6 +43,7 @@ fp_t Vector_dot(const Vector* vector_1, const Vector* vector_2) {
 			vector_1->length,
 			vector_2->length
 		);
+		fflush(stderr);
 		exit(1);
 	}
 	fp_t result = 0;
@@ -54,4 +55,37 @@ fp_t Vector_dot(const Vector* vector_1, const Vector* vector_2) {
 
 fp_t Vector_norm(const Vector* vector) {
 	return sqrt(fabs(Vector_dot(vector, vector)));
+}
+
+// Computes a * x + b * y, where a & b are scalars and x & y are vectors
+void Vector_axby(
+	const fp_t a,
+	const Vector* x,
+	const fp_t b,
+	const Vector* y,
+	Vector* result
+) {
+	if (x->length != y->length) {
+		fprintf(
+			stderr,
+			__FILE_NAME__ "/Vector_axby: x-y Dimension mismatch (%zu != %zu)",
+			x->length,
+			y->length
+		);
+		fflush(stderr);
+		exit(1);
+	}
+	if (x->length != result->length) {
+		fprintf(
+			stderr,
+			__FILE_NAME__ "/Vector_axby: Result vector wrong size for inputs (%zu != %zu)",
+			x->length,
+			result->length
+		);
+		fflush(stderr);
+		exit(1);
+	}
+	for (size_t i = 0; i < x->length; i++) {
+		result->array[i] = a * x->array[i] + b * y->array[i];
+	}
 }

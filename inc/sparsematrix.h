@@ -18,6 +18,15 @@ extern void Vector_print(const Vector*);
 
 extern fp_t Vector_dot(const Vector*, const Vector*);
 extern fp_t Vector_norm(const Vector*);
+// Computes a * x + b * y, where a & b are scalars
+// and x & y are vectors
+extern void Vector_axby(
+	const fp_t,
+	const Vector*,
+	const fp_t,
+	const Vector*,
+	Vector*
+);
 
 typedef enum {
 	NO_ERROR,
