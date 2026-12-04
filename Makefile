@@ -53,11 +53,11 @@ run: $(EXE)
 # Clean target
 clean:
 	rm -f $(wildcard $(OBJ_DIR)/*$(OBJ_EXT))
+	rm -f $(wildcard $(LIB_DIR)/*$(LIB_EXT))
+	rm -f $(EXE)
 .PHONY: clean
 
 allclean: clean
-	rm -f $(wildcard $(LIB_DIR)/*$(LIB_EXT))
-	rm -f $(EXE)
 	rm -f compile_commands.json
 .PHONY: allclean
 
