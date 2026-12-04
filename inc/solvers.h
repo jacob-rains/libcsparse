@@ -8,6 +8,7 @@
 typedef struct {
 	bool converged;
 	size_t iterations;
+	fp_t residual_norm;
 } SolverResult;
 
 typedef struct {

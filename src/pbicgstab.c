@@ -95,9 +95,10 @@ SolverResult PBiCGStab_solve(
 			&work_vector_1,
 			&work_vector_2
 		);
-		if (Vector_norm(&residual) < self->options.rel_tol * Vector_norm(guess)) {
+		result.residual_norm = Vector_norm(&residual);
+		if (result.residual_norm < self->options.rel_tol * Vector_norm(guess)) {
 			result.converged = true;
-			result.iterations = iter;
+			result.iterations = iter + 1;
 			break;
 		}
 	}
