@@ -7,6 +7,7 @@
 
 typedef struct {
 	bool converged;
+	size_t iterations;
 } SolverResult;
 
 typedef struct {
