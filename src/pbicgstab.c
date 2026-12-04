@@ -76,6 +76,8 @@ SolverResult PBiCGStab_solve(
 	Vector work_vector_1 = Vector_empty(rhs->length);
 	Vector work_vector_2 = Vector_empty(rhs->length);
 	compute_residual(matrix, guess, rhs, &residual);
+	memcpy(residual_0.array, residual.array, residual.length * sizeof(fp_t));
+	memcpy(search.array, residual.array, residual.length * sizeof(fp_t));
 
 	SolverResult result = {
 		.converged = false,
