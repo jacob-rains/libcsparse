@@ -1,4 +1,6 @@
 #include "csparse.h"
+#include "solvers.h"
+#include "sparsematrix.h"
 
 #include <stdio.h>
 #include <stdbool.h>
@@ -423,6 +425,72 @@ TestResult test_coomatrix_meta() {
 	return PASS;
 }
 
+TestResult test_bicgstab_step() {
+	printf("test_bicgstab_step()\n");
+	idx_t nrows = 5;
+	idx_t ncols = nrows;
+	idx_t nnz = 13;
+
+	COOMatrix mat = COOMatrix_init(nrows, ncols, nnz);
+    // [ 3  -1   0   0   0 ]
+    // [-1   3  -1   0   0 ]
+    // [ 0  -1   3  -1   0 ]
+    // [ 0   0  -1   3  -1 ]
+    // [ 0   0   0  -1   3 ]
+	const idx_t mat_rows[] = { 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+	const idx_t mat_cols[] = { 0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4 };
+	const fp_t mat_data[] = { 3, -1, -1, 3, -1, -1, 3, -1, -1, 3, -1, -1, 3 };
+	memcpy(mat.row_idx, &mat_rows, nnz * sizeof(idx_t));
+	memcpy(mat.col_idx, &mat_cols, nnz * sizeof(idx_t));
+	memcpy(mat.data, &mat_data, nnz * sizeof(fp_t));
+	SparseMatrix sp_mat = mat.sparse_matrix(&mat);
+
+	// Initialize vectors
+	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
+	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+	const fp_t true_step_result_array[] = {  // True value after one iteration
+		-0.034239691291272134,
+		-0.2104257066296678,
+		0.44386404839956506,
+		0.6400332083630336,
+		0.7227948000157277
+	};
+	Vector guess = Vector_empty(nrows);
+	Vector rhs = Vector_empty(nrows);
+	Vector true_step_result = Vector_empty(nrows);
+	memcpy(guess.array, &init_guess_array, ncols * sizeof(fp_t));
+	memcpy(true_step_result.array, &true_step_result_array, ncols * sizeof(fp_t));
+	memcpy(rhs.array, &rhs_array, nrows * sizeof(fp_t));
+
+	// Define PBiCGStab options
+	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
+	options.max_iter = 1;
+
+	// Define solver and obtain solver interface
+	PBiCGStab pbicgstab_solver = PBiCGStab_init(options);
+	Solver solver_interface = pbicgstab_solver.solver(&pbicgstab_solver);
+
+	// Run solver for one step
+	SolverResult result = solver_interface.solve(
+		&solver_interface,
+		&sp_mat,
+		&rhs,
+		&guess
+	);
+
+	// Test closeness
+	if (!are_close(&guess, &true_step_result)) return fail_test(__LINE__);
+
+	// Free memory
+	Vector_deinit(&guess);
+	Vector_deinit(&rhs);
+	Vector_deinit(&true_step_result);
+	COOMatrix_free(&mat);
+
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
 int main() {
 	test_fn tests[] = {
 		// test_vector_print,
@@ -436,6 +504,7 @@ int main() {
 		test_coomatrix_interface,
 		test_coomatrix_matvecs,
 		test_csrmatrix_matvecs,
+		test_bicgstab_step,
 	};
 	
 	size_t num_errors = 0;
