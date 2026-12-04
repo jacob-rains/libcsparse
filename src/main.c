@@ -16,11 +16,11 @@
 typedef enum { PASS = 0, FAIL = 1 } TestResult;
 typedef TestResult(*test_fn)(void);
 
-fp_t error_norm2(const Vector* v_1, const Vector* v_2) {
+fp_t error_norm(const Vector* v_1, const Vector* v_2) {
 	fp_t result = 0;
 	for (idx_t v_i = 0; v_i < v_1->length; v_i++) {
-		result += (v_1->array[v_i] - v_2->array[v_i]) 
-				* (v_1->array[v_i] - v_2->array[v_i]);
+		result += sqrt((v_1->array[v_i] - v_2->array[v_i]) 
+					 * (v_1->array[v_i] - v_2->array[v_i]));
 	}
 	return result;
 }
@@ -30,7 +30,7 @@ bool is_close(const fp_t num_1, const fp_t num_2) {
 }
 
 bool are_close(const Vector* v_1, const Vector* v_2) {
-	return error_norm2(v_1, v_2) < CLOSE_TOL;
+	return error_norm(v_1, v_2) < CLOSE_TOL;
 }
 
 TestResult fail_test(size_t line) {
