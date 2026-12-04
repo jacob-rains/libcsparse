@@ -536,7 +536,10 @@ TestResult test_bicgstab() {
 
 	// Test convergence
 	if (!result.converged) return fail_test(__LINE__);
-	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET, result.iterations);
+	if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
+		return fail_test(__LINE__);
+	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
+		result.iterations);
 
 	// Free memory
 	Vector_deinit(&guess);
