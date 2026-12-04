@@ -81,6 +81,7 @@ SolverResult PBiCGStab_solve(
 
 	SolverResult result = {
 		.converged = false,
+		.iterations = self->options.max_iter,
 	};
 	for (size_t iter = 0; iter < self->options.max_iter; iter++) {
 		PBiCGStab_step(
@@ -94,6 +95,7 @@ SolverResult PBiCGStab_solve(
 		);
 		if (Vector_norm(&residual) < self->options.rel_tol * Vector_norm(guess)) {
 			result.converged = true;
+			result.iterations = iter;
 			break;
 		}
 	}
