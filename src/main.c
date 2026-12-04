@@ -57,7 +57,6 @@ TestResult test_vector_dot() {
 	memcpy(vector_2.array, &vector_2_array, 3 * sizeof(fp_t));
 	const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
 	const fp_t test_product = Vector_dot(&vector_1, &vector_2);
-	fflush(stdout);
 	if (!is_close(true_product, test_product))
 		return fail_test(__LINE__);
 
@@ -75,11 +74,42 @@ TestResult test_vector_norm() {
 	memcpy(vector.array, &vector_array, 3 * sizeof(fp_t));
 	const fp_t true_norm = 3.298336702036346;
 	const fp_t test_norm = Vector_norm(&vector);
-	fflush(stdout);
 	if (!is_close(true_norm, test_norm))
 		return fail_test(__LINE__);
 
 	Vector_deinit(&vector);
+	
+	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
+	return PASS;
+}
+
+TestResult test_vector_axby() {
+	printf("test_vector_axby()\n");
+	const fp_t coeff_1 = 3.14;
+	const fp_t coeff_2 = -2.718;
+	const fp_t vector_1_array[] = { 2.345, 2.3, -0.3 };
+	const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
+	const fp_t true_result_array[] = {
+		coeff_1 * vector_1_array[0] + coeff_2 * vector_2_array[0],
+		coeff_1 * vector_1_array[1] + coeff_2 * vector_2_array[1],
+		coeff_1 * vector_1_array[2] + coeff_2 * vector_2_array[2],
+	};
+	Vector vector_1 = Vector_empty(3);
+	Vector vector_2 = Vector_empty(3);
+	Vector test_result = Vector_empty(3);
+	Vector true_result = Vector_empty(3);
+	memcpy(vector_1.array, &vector_1_array, 3 * sizeof(fp_t));
+	memcpy(vector_2.array, &vector_2_array, 3 * sizeof(fp_t));
+	memcpy(true_result.array, &true_result_array, 3 * sizeof(fp_t));
+
+	Vector_axby(coeff_1, &vector_1, coeff_2, &vector_2, &test_result);
+	if (!are_close(&true_result, &test_result))
+		return fail_test(__LINE__);
+
+	Vector_deinit(&vector_1);
+	Vector_deinit(&vector_2);
+	Vector_deinit(&true_result);
+	Vector_deinit(&test_result);
 	
 	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
 	return PASS;
@@ -398,6 +428,7 @@ int main() {
 		// test_vector_print,
 		test_vector_dot,
 		test_vector_norm,
+		test_vector_axby,
 		test_csrmatrix_get,
 		test_coomatrix_get,
 		test_jacobi_preconditioner,
