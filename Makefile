@@ -55,16 +55,13 @@ clean:
 	rm -f $(wildcard $(OBJ_DIR)/*$(OBJ_EXT))
 	rm -f $(wildcard $(LIB_DIR)/*$(LIB_EXT))
 	rm -f $(EXE)
+	rm -f compile_commands.json
 .PHONY: clean
 
-allclean: clean
-	rm -f compile_commands.json
-.PHONY: allclean
-
-re: allclean all
+re: clean all
 .PHONY: re
 
-rerun: allclean run
+rerun: clean run
 .PHONY: rerun
 
 valgrind: $(EXE)
@@ -79,7 +76,7 @@ format:
 .PHONY: format
 
 compile_commands.json compile_commands:
-	@make allclean
+	@make clean
 	bear -- make
 
 # Build executable linking library
