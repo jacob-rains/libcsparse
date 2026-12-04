@@ -1,3 +1,3 @@
-- CSR to COO converter and vice-verse
+- CSR to COO converter and vice-versa
 - Implement PBiCGStab in src
 
