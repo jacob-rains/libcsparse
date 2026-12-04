@@ -30,15 +30,27 @@ static inline SolverResult Solver_solve(void* ptr, const SparseMatrix* mat, cons
 }
 
 typedef struct {
-	fp_t tol;
+	fp_t abs_tol;
+	fp_t rel_tol;
+	size_t max_iter;
 	Preconditioner* preconditioner;
+} PBiCGStabOptions;
 
-	Solver(*solver)(const void*);
+#define PBICGSTAB_OPTIONS_DEFAULT { \
+	.abs_tol = 1e-10, \
+	.rel_tol = 1e-5, \
+	.max_iter = 100, \
+	.preconditioner = NULL, \
+}
+
+typedef struct {
+	PBiCGStabOptions options;
+
+	Solver(*solver)(void*);
 } PBiCGStab;
 
-extern PBiCGStab PBiCGStab_init(const idx_t);
-extern void PBiCGStab_free(PBiCGStab*);
+extern PBiCGStab PBiCGStab_init(const PBiCGStabOptions);
 
-extern Solver PBiCGStab_solver(const void*);
+extern Solver PBiCGStab_solver(void*);
 
 #endif // SOLVERS_H_
