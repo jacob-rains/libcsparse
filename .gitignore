@@ -53,6 +53,7 @@ compile_commands.json
 
 # Directories
 __pycache__/
+.cache/
 bin/*
 !bin/.gitkeep
 obj/*
