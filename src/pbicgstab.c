@@ -1,4 +1,7 @@
 #include "solvers.h"
+#include "sparsematrix.h"
+
+#include <string.h>
 
 PBiCGStab PBiCGStab_init(const PBiCGStabOptions options) {
 	PBiCGStab result = {
@@ -9,16 +12,95 @@ PBiCGStab PBiCGStab_init(const PBiCGStabOptions options) {
 	return result;
 }
 
+static void compute_residual(
+	const SparseMatrix* matrix,
+	const Vector* soln,
+	const Vector* rhs,
+	Vector* result
+) {
+	matrix->matvec(matrix, soln, result);
+	for (size_t i = 0; i < result->length; i++) {
+		result->array[i] = rhs->array[i] - result->array[i];
+	}
+}
+
+static void PBiCGStab_step(
+	const SparseMatrix* matrix,
+	Vector* guess,
+	Vector* residual,
+	const Vector* residual_0,
+	Vector* search,
+	Vector* work_vector_1,
+	Vector* work_vector_2
+) {
+	// Assign A @ p to work vector
+	matrix->matvec(matrix, search, work_vector_1);
+	// TODO: Rename to residual_product
+	// rdr: float = r.dot(r0)
+	const fp_t rdr = Vector_dot(residual, residual_0);
+	// alpha = rdr / dot(Ap, r0)
+	const fp_t alpha = rdr / Vector_dot(work_vector_1, residual_0);
+	// s = r - alpha * Ap
+	Vector_axby(1.0, residual, -alpha, work_vector_1, residual);
+	// As = A @ s
+	matrix->matvec(matrix, residual, work_vector_2);
+	// omega = dot(As, s) / dot(As, As)
+	const fp_t omega = 
+		Vector_dot(work_vector_2, residual) / Vector_dot(work_vector_2, work_vector_2);
+	// x += alpha * p + omega * s
+	for (idx_t i = 0; i < guess->length; i++) {
+		guess->array[i] += alpha * search->array[i] + omega * residual->array[i];
+	}
+	// r = s - omega * As
+	Vector_axby(1.0, residual, -omega, work_vector_2, residual);
+	// beta = dot(r, r0) * alpha / (rdr * omega)
+	const fp_t beta = Vector_dot(residual, residual_0) * alpha / (rdr * omega);
+	// p = r + beta * (p - omega * Ap)
+	for (idx_t i = 0; i < search->length; i++) {
+		search->array[i] = 
+			residual->array[i] + beta * (search->array[i] - omega * work_vector_1->array[i]);
+	}
+}
+
 SolverResult PBiCGStab_solve(
 	void* ptr,
 	const SparseMatrix* matrix,
 	const Vector* rhs,
-	Vector* soln
+	Vector* guess
 ) {
 	const PBiCGStab* self = (PBiCGStab*) ptr;
+	// Initialize vectors
+	Vector residual = Vector_empty(rhs->length);
+	Vector residual_0 = Vector_empty(rhs->length);
+	Vector search = Vector_empty(rhs->length);
+	Vector work_vector_1 = Vector_empty(rhs->length);
+	Vector work_vector_2 = Vector_empty(rhs->length);
+	compute_residual(matrix, guess, rhs, &residual);
+
 	SolverResult result = {
 		.converged = false,
 	};
+	for (size_t iter = 0; iter < self->options.max_iter; iter++) {
+		PBiCGStab_step(
+			matrix,
+			guess,
+			&residual,
+			&residual_0,
+			&search,
+			&work_vector_1,
+			&work_vector_2
+		);
+		if (Vector_norm(&residual) < self->options.rel_tol * Vector_norm(guess)) {
+			result.converged = true;
+			break;
+		}
+	}
+
+	Vector_deinit(&residual);
+	Vector_deinit(&residual_0);
+	Vector_deinit(&search);
+	Vector_deinit(&work_vector_1);
+	Vector_deinit(&work_vector_2);
 
 	return result;
 }
