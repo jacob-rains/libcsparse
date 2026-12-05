@@ -30,11 +30,11 @@ OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
 # Library target
 LIB := $(LIB_DIR)/lib$(LIBNAME)$(LIB_EXT)
 
-# Executable target
-EXE := $(BIN_DIR)/test
+# Test target
+TEST := $(BIN_DIR)/test
 
 # Default target
-build: build-lib build-exe
+build: build-lib build-test
 .PHONY: build
 
 # Build all and make compile_commands
@@ -42,34 +42,34 @@ all: compile_commands.json
 .PHONY: all
 
 # Executable target
-build-exe: $(EXE)
-.PHONY: build-exe
+build-test: $(TEST)
+.PHONY: build-test
 
 # Library target
 build-lib: $(LIB)
 .PHONY: build-lib
 
 # Run executable target
-run: $(EXE)
-	./$(EXE)
-.PHONY: run
+test: $(TEST)
+	./$(TEST)
+.PHONY: test
 
 # Clean target
 clean:
 	rm -f $(wildcard $(OBJ_DIR)/*$(OBJ_EXT))
 	rm -f $(wildcard $(LIB_DIR)/*$(LIB_EXT))
-	rm -f $(EXE)
+	rm -f $(TEST)
 	rm -f compile_commands.json
 .PHONY: clean
 
 re: clean all
 .PHONY: re
 
-rerun: clean run
-.PHONY: rerun
+re-test: clean run
+.PHONY: re-test
 
-valgrind: $(EXE)
-	valgrind --leak-check=full --show-leak-kinds=all ./$(EXE)
+valgrind: $(TEST)
+	valgrind --leak-check=full --show-leak-kinds=all ./$(TEST)
 
 # Format sources
 format:
@@ -84,7 +84,7 @@ compile_commands.json compile_commands:
 	bear -- make
 
 # Build executable linking library
-$(EXE): $(SRC_DIR)/test.c $(LIB) $(INCS)
+$(TEST): $(SRC_DIR)/test.c $(LIB) $(INCS)
 	$(CC) $(CFLAGS) $< -o $@ -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME) $(addprefix -l,$(EXT_LIBS))
 
 # Build library from object files
