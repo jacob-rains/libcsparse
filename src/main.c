@@ -60,7 +60,7 @@ TestResult test_vector_dot() {
 	const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
 	const fp_t test_product = Vector_dot(&vector_1, &vector_2);
 	if (!is_close(true_product, test_product))
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 
 	Vector_deinit(&vector_1);
 	Vector_deinit(&vector_2);
@@ -77,7 +77,7 @@ TestResult test_vector_norm() {
 	const fp_t true_norm = 3.298336702036346;
 	const fp_t test_norm = Vector_norm(&vector);
 	if (!is_close(true_norm, test_norm))
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 
 	Vector_deinit(&vector);
 	
@@ -106,7 +106,7 @@ TestResult test_vector_axby() {
 
 	Vector_axby(coeff_1, &vector_1, coeff_2, &vector_2, &test_result);
 	if (!are_close(&true_result, &test_result))
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 
 	Vector_deinit(&vector_1);
 	Vector_deinit(&vector_2);
@@ -377,18 +377,18 @@ TestResult test_coomatrix_interface() {
 	Vector out_vector_bad = Vector_empty(nrows + 2);
 
 	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_good) != NO_ERROR)
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	if (sp_mat.matvec(&sp_mat, &in_vector_bad, &out_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	if (sp_mat.matvec(&sp_mat, &in_vector_good, &out_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	// Here in_ and out_ vectors are swapped since we're dealing with transposes
 	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_good) != NO_ERROR)
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_bad, &in_vector_good) != INPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	if (sp_mat.transpose_matvec(&sp_mat, &out_vector_good, &in_vector_bad) != OUTPUT_VECTOR_DIMENSION_MISMATCH)
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	
 	Vector_deinit(&in_vector_good);
 	Vector_deinit(&in_vector_bad);
@@ -547,7 +547,7 @@ TestResult test_bicgstab() {
 	if (!result.converged) return fail_test(__LINE__);
 	if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
 	if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
-		return fail_test(__LINE__);
+		return fail_test(__LINE__ - 1);
 	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
 		result.iterations);
 
