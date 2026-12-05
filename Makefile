@@ -23,7 +23,7 @@ OBJ_DIR := obj
 BIN_DIR := bin
 
 # File globs
-SRCS := $(filter-out $(SRC_DIR)/main.c,$(wildcard $(SRC_DIR)/*$(SRC_EXT)))
+SRCS := $(filter-out $(SRC_DIR)/test.c,$(wildcard $(SRC_DIR)/*$(SRC_EXT)))
 INCS := $(wildcard $(INC_DIR)/*$(INC_EXT))
 OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
 
@@ -31,7 +31,7 @@ OBJS := $(SRCS:$(SRC_DIR)/%$(SRC_EXT)=$(OBJ_DIR)/%$(OBJ_EXT))
 LIB := $(LIB_DIR)/lib$(LIBNAME)$(LIB_EXT)
 
 # Executable target
-EXE := $(BIN_DIR)/main
+EXE := $(BIN_DIR)/test
 
 # Default target
 build: build-lib build-exe
@@ -84,7 +84,7 @@ compile_commands.json compile_commands:
 	bear -- make
 
 # Build executable linking library
-$(EXE): $(SRC_DIR)/main.c $(LIB) $(INCS)
+$(EXE): $(SRC_DIR)/test.c $(LIB) $(INCS)
 	$(CC) $(CFLAGS) $< -o $@ -I$(INC_DIR) -L$(LIB_DIR) -l$(LIBNAME) $(addprefix -l,$(EXT_LIBS))
 
 # Build library from object files
