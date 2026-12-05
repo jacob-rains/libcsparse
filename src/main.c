@@ -514,10 +514,19 @@ TestResult test_bicgstab() {
 	// Initialize vectors
 	const fp_t init_guess_array[] = { -1.491, -0.475, 1.784, -0.283, 1.329 }; // Initial guess
 	const fp_t rhs_array[] = { 0.367, -0.656, 0.669, 0.717, 1.367 }; // Right hand side
+	const fp_t true_solution_array[] = {
+		0.1061041666666666,
+		-0.0486875,
+		0.4038333333333333,
+		0.5911875,
+		0.6527291666666666
+	};
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
+	Vector true_solution = Vector_empty(nrows);
 	memcpy(guess.array, &init_guess_array, ncols * sizeof(fp_t));
 	memcpy(rhs.array, &rhs_array, nrows * sizeof(fp_t));
+	memcpy(true_solution.array, &true_solution_array, ncols * sizeof(fp_t));
 
 	// Define PBiCGStab options
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
@@ -536,6 +545,7 @@ TestResult test_bicgstab() {
 
 	// Test convergence
 	if (!result.converged) return fail_test(__LINE__);
+	if (!are_close(&true_solution, &guess)) return fail_test(__LINE__);
 	if (result.residual_norm > options.rel_tol * Vector_norm(&guess)) 
 		return fail_test(__LINE__);
 	printf(ANSI_COLOR_GREEN "Converged in %zu iterations.\n" ANSI_COLOR_RESET,
