@@ -18,8 +18,6 @@
 #include "solvers.h"
 #include "sparsematrix.h"
 
-#include <string.h>
-
 PBiCGStab PBiCGStab_init(const PBiCGStabOptions options) {
 	PBiCGStab result = {
 		.options = options,
@@ -95,8 +93,8 @@ SolverResult PBiCGStab_solve(
 	Vector work_vector_1 = Vector_empty(rhs->length);
 	Vector work_vector_2 = Vector_empty(rhs->length);
 	compute_residual(matrix, guess, rhs, &residual);
-	memcpy(residual_0.array, residual.array, residual.length * sizeof(fp_t));
-	memcpy(search.array, residual.array, residual.length * sizeof(fp_t));
+	Vector_copy_Vector(&residual_0, &residual);
+	Vector_copy_Vector(&search, &residual);
 
 	SolverResult result = {
 		.converged = false,
