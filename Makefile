@@ -85,7 +85,7 @@ re-test: clean test
 .PHONY: re-test
 
 valgrind: $(TEST)
-	valgrind --leak-check=full --show-leak-kinds=all ./$(TEST)
+	valgrind -s --leak-check=full --show-leak-kinds=all ./$(TEST)
 
 # Format sources
 format:
