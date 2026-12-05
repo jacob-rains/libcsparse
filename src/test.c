@@ -255,6 +255,8 @@ TestResult test_jacobi_preconditioner() {
 	if (!are_close(&in_vec, &true_precon_vec)) return fail_test(__LINE__);
 
 	// Free memory
+	Vector_deinit(&in_vec);
+	Vector_deinit(&true_precon_vec);
 	JacobiPreconditioner_free(&jacobi_precon);
 	CSRMatrix_free(&mat);
 
@@ -570,6 +572,7 @@ TestResult test_bicgstab() {
 	// Free memory
 	Vector_deinit(&guess);
 	Vector_deinit(&rhs);
+	Vector_deinit(&true_solution);
 	COOMatrix_free(&mat);
 
 	printf(ANSI_COLOR_GREEN "Success.\n" ANSI_COLOR_RESET);
