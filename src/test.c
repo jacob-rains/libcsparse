@@ -71,8 +71,8 @@ TestResult test_vector_dot() {
 	const fp_t vector_2_array[] = { -1.2, 3.33, -8 };
 	Vector vector_1 = Vector_empty(3);
 	Vector vector_2 = Vector_empty(3);
-	memcpy(vector_1.array, &vector_1_array, 3 * sizeof(fp_t));
-	memcpy(vector_2.array, &vector_2_array, 3 * sizeof(fp_t));
+	Vector_copy_array(&vector_1, vector_1_array, 3);
+	Vector_copy_array(&vector_2, vector_2_array, 3);
 	const fp_t true_product = 2.345 * -1.2 + 2.3 * 3.33 + -.3 * -8;
 	const fp_t test_product = Vector_dot(&vector_1, &vector_2);
 	if (!is_close(true_product, test_product))
@@ -89,7 +89,7 @@ TestResult test_vector_norm() {
 	printf("test_vector_norm()\n");
 	const fp_t vector_array[] = { 2.345, 2.3, -0.3 };
 	Vector vector = Vector_empty(3);
-	memcpy(vector.array, &vector_array, 3 * sizeof(fp_t));
+	Vector_copy_array(&vector, vector_array, 3);
 	const fp_t true_norm = 3.298336702036346;
 	const fp_t test_norm = Vector_norm(&vector);
 	if (!is_close(true_norm, test_norm))
@@ -116,9 +116,9 @@ TestResult test_vector_axby() {
 	Vector vector_2 = Vector_empty(3);
 	Vector test_result = Vector_empty(3);
 	Vector true_result = Vector_empty(3);
-	memcpy(vector_1.array, &vector_1_array, 3 * sizeof(fp_t));
-	memcpy(vector_2.array, &vector_2_array, 3 * sizeof(fp_t));
-	memcpy(true_result.array, &true_result_array, 3 * sizeof(fp_t));
+	Vector_copy_array(&vector_1, vector_1_array, 3);
+	Vector_copy_array(&vector_2, vector_2_array, 3);
+	Vector_copy_array(&true_result, true_result_array, 3);
 
 	Vector_axby(coeff_1, &vector_1, coeff_2, &vector_2, &test_result);
 	if (!are_close(&true_result, &test_result))
@@ -239,12 +239,12 @@ TestResult test_jacobi_preconditioner() {
 	// Initialize input vector
 	Vector in_vec = Vector_zeros(nrows);
 	const fp_t in_vec_data[] = { 1, 2, 0, -1, 3, 3 };
-	memcpy(in_vec.array, &in_vec_data, nrows * sizeof(fp_t));
+	Vector_copy_array(&in_vec, in_vec_data, nrows);
 
 	// Initialize true result for testing
 	Vector true_precon_vec = Vector_zeros(nrows);
 	const fp_t true_precon_vec_data[] = { 1, 1, 0, 1, 1, 1 };
-	memcpy(true_precon_vec.array, &true_precon_vec_data, nrows * sizeof(fp_t));
+	Vector_copy_array(&true_precon_vec, true_precon_vec_data, nrows);
 
 	// Compute preconditioner from matrix
 	precon.compute_preconditioner(&precon, &sp_mat);
@@ -296,10 +296,10 @@ TestResult test_coomatrix_matvecs() {
 	const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
 	const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
 	const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
-	memcpy(in_vector.array, &in_data, ncols * sizeof(fp_t));
-	memcpy(in_vector_transpose.array, &in_data_transpose, nrows * sizeof(fp_t));
-	memcpy(out_vector_true.array, &out_data_true, nrows * sizeof(fp_t));
-	memcpy(out_vector_transpose_true.array, &out_data_transpose_true, ncols * sizeof(fp_t));
+	Vector_copy_array(&in_vector, in_data, ncols);
+	Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
+	Vector_copy_array(&out_vector_true, out_data_true, nrows);
+	Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
 
 	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
 	if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
@@ -352,10 +352,10 @@ TestResult test_csrmatrix_matvecs() {
 	const fp_t out_data_true[] = { -5, -2, 0, 2, 9, 33, 0, 0 };
 	const fp_t in_data_transpose[] = { 1, -2, -4, -6, -9, -6, 3, 10 };
 	const fp_t out_data_transpose_true[] = { 1, -4, 0, 9, -81, -18 };
-	memcpy(in_vector.array, &in_data, ncols * sizeof(fp_t));
-	memcpy(in_vector_transpose.array, &in_data_transpose, nrows * sizeof(fp_t));
-	memcpy(out_vector_true.array, &out_data_true, nrows * sizeof(fp_t));
-	memcpy(out_vector_transpose_true.array, &out_data_transpose_true, ncols * sizeof(fp_t));
+	Vector_copy_array(&in_vector, in_data, ncols);
+	Vector_copy_array(&in_vector_transpose, in_data_transpose, nrows);
+	Vector_copy_array(&out_vector_true, out_data_true, nrows);
+	Vector_copy_array(&out_vector_transpose_true, out_data_transpose_true, ncols);
 
 	if (sp_mat.matvec(&sp_mat, &in_vector, &out_vector) != NO_ERROR) return fail_test(__LINE__);
 	if (!are_close(&out_vector, &out_vector_true)) return fail_test(__LINE__);
@@ -474,9 +474,9 @@ TestResult test_bicgstab_step() {
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
 	Vector true_step_result = Vector_empty(nrows);
-	memcpy(guess.array, &init_guess_array, ncols * sizeof(fp_t));
-	memcpy(true_step_result.array, &true_step_result_array, ncols * sizeof(fp_t));
-	memcpy(rhs.array, &rhs_array, nrows * sizeof(fp_t));
+	Vector_copy_array(&guess, init_guess_array, ncols);
+	Vector_copy_array(&true_step_result, true_step_result_array, ncols);
+	Vector_copy_array(&rhs, rhs_array, nrows);
 
 	// Define PBiCGStab options
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
@@ -540,9 +540,9 @@ TestResult test_bicgstab() {
 	Vector guess = Vector_empty(nrows);
 	Vector rhs = Vector_empty(nrows);
 	Vector true_solution = Vector_empty(nrows);
-	memcpy(guess.array, &init_guess_array, ncols * sizeof(fp_t));
-	memcpy(rhs.array, &rhs_array, nrows * sizeof(fp_t));
-	memcpy(true_solution.array, &true_solution_array, ncols * sizeof(fp_t));
+	Vector_copy_array(&guess, init_guess_array, ncols);
+	Vector_copy_array(&rhs, rhs_array, nrows);
+	Vector_copy_array(&true_solution, true_solution_array, ncols);
 
 	// Define PBiCGStab options
 	PBiCGStabOptions options = PBICGSTAB_OPTIONS_DEFAULT;
