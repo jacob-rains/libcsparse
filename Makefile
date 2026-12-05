@@ -65,7 +65,7 @@ build-test: $(TEST)
 build-lib: $(LIB)
 .PHONY: build-lib
 
-# Run executable target
+# Run test target
 test: $(TEST)
 	./$(TEST)
 .PHONY: test
@@ -81,7 +81,7 @@ clean:
 re: clean all
 .PHONY: re
 
-re-test: clean run
+re-test: clean test
 .PHONY: re-test
 
 valgrind: $(TEST)
