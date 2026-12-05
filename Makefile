@@ -34,7 +34,11 @@ LIB := $(LIB_DIR)/lib$(LIBNAME)$(LIB_EXT)
 EXE := $(BIN_DIR)/main
 
 # Default target
-all: build-lib build-exe
+build: build-lib build-exe
+.PHONY: build
+
+# Build all and make compile_commands
+all: compile_commands.json
 .PHONY: all
 
 # Executable target
