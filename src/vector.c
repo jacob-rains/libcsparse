@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 Vector Vector_empty(const idx_t size) {
 	Vector result = {
@@ -35,6 +36,35 @@ Vector Vector_zeros(const idx_t size) {
 		.array = (fp_t*) calloc(size, sizeof(fp_t)),
 	};
 	return result;
+}
+
+// Size is here for size checking purposes
+void Vector_copy_array(Vector* dest, const fp_t* source, const idx_t size) {
+	if (dest->length != size) {
+		fprintf(
+			stderr,
+			__FILE_NAME__ "/Vector_copy_array: Dimension mismatch (%zu != %zu)",
+			dest->length,
+			size
+		);
+		fflush(stderr);
+		exit(1);
+	}
+	memcpy(dest->array, source, size * sizeof(fp_t));
+}
+
+void Vector_copy_Vector(Vector* dest, const Vector* source) {
+	if (dest->length != source->length) {
+		fprintf(
+			stderr,
+			__FILE_NAME__ "/Vector_copy_Vector: Dimension mismatch (%zu != %zu)",
+			dest->length,
+			source->length
+		);
+		fflush(stderr);
+		exit(1);
+	}
+	memcpy(dest->array, source->array, dest->length * sizeof(fp_t));
 }
 
 void Vector_deinit(Vector* vector) {
